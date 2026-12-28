@@ -25,7 +25,7 @@ export default function Noticias({ onOpen, showAll = false }) {
 
   if (error || !data?.noticias?.length) return null;
 
-  const noticias = showAll ? data.noticias : data.noticias.slice(0, 4);
+  const noticias = showAll ? data.noticias : data.noticias.slice(0, 2);
 
   return (
     <div className="space-y-4">
