@@ -44,6 +44,7 @@ async function obtenerNoticias() {
     };
   }).filter((n) => n.titulo && n.enlace);
 }
+const app = express();
 const PORT = process.env.PORT || 3001;
 const LAT = 43.3183;
 const LON = -2.008;
@@ -260,8 +261,9 @@ app.get("/api/news", async (_req, res) => {
     res.status(502).json({ error: "No se pudieron cargar las noticias", detail: err.message });
   }
 });
+
+app.get("/api/weather", async (_req, res) => {
   try {
-    res.json(await getWeather());
   } catch (err) {
     res.status(502).json({ error: "No se pudo cargar el tiempo", detail: err.message });
   }
