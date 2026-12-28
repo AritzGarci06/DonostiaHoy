@@ -166,6 +166,11 @@
     "precioAnual": "19.99€/year",
     "beneficios": "No ads, unlimited favorites, personalized alerts"
   },
+  "noticias": {
+  "title": "News from Gipuzkoa",
+  "subtitulo": "Latest",
+  "leerMas": "Read more"
+},
   "common": {
     "cargando": "Loading...",
     "error": "Error loading data",

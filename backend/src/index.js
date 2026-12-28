@@ -14,7 +14,36 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const app = express();
+const DV_RSS_URL = "https://www.diariovasco.com/rss/2.0?section=gipuzkoa";
+
+async function obtenerNoticias() {
+  const r = await fetch(DV_RSS_URL, {
+    headers: { "User-Agent": "DonostiaHoy/1.0" },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!r.ok) throw new Error(`RSS respondió ${r.status}`);
+  const xml = await r.text();
+  const items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
+  return items.slice(0, 12).map((item) => {
+    const get = (tag) => {
+      const m = item.match(new RegExp(`<${tag}[^>]*><!\\[CDATA\\[(.*?)\\]\\]></${tag}>`, "s"))
+        || item.match(new RegExp(`<${tag}[^>]*>(.*?)</${tag}>`, "s"));
+      return m ? m[1].trim() : "";
+    };
+    const getMedia = () => {
+      const m = item.match(/<media:content[^>]*url="([^"]*)"/)
+        || item.match(/<enclosure[^>]*url="([^"]*)"/);
+      return m ? m[1] : "";
+    };
+    return {
+      titulo: get("title"),
+      enlace: get("link"),
+      fecha: get("pubDate"),
+      descripcion: get("description").replace(/<[^>]+>/g, "").slice(0, 200),
+      imagen: getMedia(),
+    };
+  }).filter((n) => n.titulo && n.enlace);
+}
 const PORT = process.env.PORT || 3001;
 const LAT = 43.3183;
 const LON = -2.008;
@@ -223,7 +252,14 @@ app.post("/api/reports", (req, res) => {
   }
 });
 
-app.get("/api/weather", async (_req, res) => {
+app.get("/api/news", async (_req, res) => {
+  try {
+    const noticias = await obtenerNoticias();
+    res.json({ count: noticias.length, noticias });
+  } catch (err) {
+    res.status(502).json({ error: "No se pudieron cargar las noticias", detail: err.message });
+  }
+});
   try {
     res.json(await getWeather());
   } catch (err) {

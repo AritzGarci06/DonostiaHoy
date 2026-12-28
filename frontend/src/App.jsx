@@ -7,7 +7,7 @@ import Eventos from "./components/Eventos.jsx";
 import Mapa from "./components/Mapa.jsx";
 import Favoritos from "./components/Favoritos.jsx";
 import Ajustes from "./components/Ajustes.jsx";
-import EventoDetalle from "./components/EventoDetalle.jsx";
+import Noticias from "./components/Noticias.jsx";
 import { IconSun, IconCalendar, IconPin, IconStar, IconSettings } from "./components/icons.jsx";
 import { getFavoritos } from "./lib/favoritos.js";
 import { getPlan, togglePlan } from "./lib/plan.js";

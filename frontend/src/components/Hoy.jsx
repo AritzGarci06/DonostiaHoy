@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconSun, IconWind, IconPin, IconArrow, IconSparkles, IconTicket, IconCalendar } from "./icons.jsx";
 import EventoCard from "./EventoCard.jsx";
+import Noticias from "./Noticias.jsx";
 import { useFetch, hoyISO, sumarDias } from "../lib/useApi.js";
 import { rutaGoogleMaps } from "../lib/geo.js";
 
@@ -240,6 +241,7 @@ export default function Hoy({
         )}
       </section>
 
+      <Noticias />
       <section>
         <div className="mb-4 flex items-end justify-between gap-3">
           <div>

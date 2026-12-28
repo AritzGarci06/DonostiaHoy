@@ -166,6 +166,11 @@
     "precioAnual": "19.99€/urte",
     "beneficios": "Iragarkirik gabe, gogoko mugagabeak, jakinarazpen pertsonalizatuak"
   },
+  "noticias": {
+  "title": "Gipuzkoako albisteak",
+  "subtitulo": "Aktualitatea",
+  "leerMas": "Irakurri gehiago"
+},
   "common": {
     "cargando": "Kargatzen...",
     "error": "Errorea datuak kargatzean",
