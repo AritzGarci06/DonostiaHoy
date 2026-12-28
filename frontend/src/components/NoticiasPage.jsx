@@ -11,7 +11,7 @@ export default function NoticiasPage({ onOpenEvento }) {
         <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">{t("noticias.title")}</h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t("noticias.descripcion")}</p>
       </div>
-      <Noticias />
+      <Noticias showAll />
     </div>
   );
 }

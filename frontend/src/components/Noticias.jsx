@@ -3,14 +3,14 @@ import { useTranslation } from "react-i18next";
 import { IconArrow } from "./icons.jsx";
 import { useFetch } from "../lib/useApi.js";
 
-export default function Noticias({ onOpen }) {
+export default function Noticias({ onOpen, showAll = false }) {
   const { t } = useTranslation();
   const { data, error, loading } = useFetch("/news");
 
   if (loading) {
     return (
       <div className="space-y-3">
-        {[0, 1, 2].map((n) => (
+        {[0, 1, 2, 3].map((n) => (
           <div key={n} className="h-24 animate-pulse rounded-2xl bg-slate-200/70 dark:bg-slate-800" />
         ))}
       </div>
@@ -18,6 +18,8 @@ export default function Noticias({ onOpen }) {
   }
 
   if (error || !data?.noticias?.length) return null;
+
+  const noticias = showAll ? data.noticias : data.noticias.slice(0, 4);
 
   return (
     <section className="space-y-3">
@@ -31,7 +33,7 @@ export default function Noticias({ onOpen }) {
         </span>
       </div>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {data.noticias.slice(0, 4).map((noticia, index) => (
+        {noticias.map((noticia, index) => (
           <a
             key={index}
             href={noticia.enlace}
