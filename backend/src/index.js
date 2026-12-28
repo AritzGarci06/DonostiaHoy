@@ -145,14 +145,14 @@ async function getEvents(fecha) {
 async function getWeather() {
   return cached("weather", 1800000, async () => {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=temperature_2m,precipitation,wind_speed_10m,weather_code&daily=sunrise,sunset&timezone=Europe/Madrid&forecast_days=3`;
-    const r = await fetch(url);
+    const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
     if (!r.ok) throw new Error(`Open-Meteo ${r.status}`);
     const weather = await r.json();
 
     let marine = null;
     try {
       const mUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&hourly=wave_height,wave_period,wave_direction&timezone=Europe/Madrid&forecast_days=2`;
-      const mr = await fetch(mUrl);
+      const mr = await fetch(mUrl, { signal: AbortSignal.timeout(10000) });
       if (mr.ok) marine = await mr.json();
     } catch (e) {}
 
@@ -264,6 +264,7 @@ app.get("/api/news", async (_req, res) => {
 
 app.get("/api/weather", async (_req, res) => {
   try {
+    res.json(await getWeather());
   } catch (err) {
     res.status(502).json({ error: "No se pudo cargar el tiempo", detail: err.message });
   }
