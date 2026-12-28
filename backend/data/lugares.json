@@ -1,0 +1,220 @@
+{
+  "Aiete K.E": {
+    "lat": 43.30591,
+    "lon": -1.991952,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "AIETE KULTUR ETXEA"
+  },
+  "Altxerri": {
+    "lat": 43.323113,
+    "lon": -1.981756,
+    "fuente": "OSM"
+  },
+  "Centro": {
+    "lat": null,
+    "lon": null,
+    "fuente": "OSM",
+    "precision": "ambiguous"
+  },
+  "Centro de interpretación de Ulia": {
+    "lat": 43.329891,
+    "lon": -1.95919,
+    "fuente": "Ayuntamiento de Donostia",
+    "precision": "building"
+  },
+  "Cines Príncipe": {
+    "lat": 43.325205,
+    "lon": -1.984155,
+    "fuente": "Ayuntamiento de Donostia",
+    "precision": "building"
+  },
+  "Dabadaba": {
+    "lat": 43.315461,
+    "lon": -1.976202,
+    "fuente": "OSM"
+  },
+  "Doka": {
+    "lat": 43.312599,
+    "lon": -2.001506,
+    "fuente": "OSM"
+  },
+  "Egia K.E": {
+    "lat": 43.319151,
+    "lon": -1.968765,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "GAZTESZENA-EGIA KULTUR ETXEA"
+  },
+  "Ernest Lluch K.E": {
+    "lat": 43.301958,
+    "lon": -1.972478,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "AMARA-ERNEST LLUCH KULTUR ETXEA"
+  },
+  "Etxarriene": {
+    "lat": 43.293337,
+    "lon": -1.954288,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "ETXARRIENE KULTUR ETXEA"
+  },
+  "Frontón de Ibaeta": {
+    "lat": 43.3035,
+    "lon": -2.011,
+    "fuente": "OSM"
+  },
+  "Fundación Cristina Enea": {
+    "lat": 43.312922,
+    "lon": -1.975365,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "INGURUMEN BALIABIDEEN ETXEA-CRISTINA ENEA"
+  },
+  "Kursaal": {
+    "lat": 43.324286,
+    "lon": -1.978794,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "KURSAAL",
+    "precision": "building"
+  },
+  "Kursaal - Salas polivalentes": {
+    "lat": 43.324286,
+    "lon": -1.978794,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "KURSAAL"
+  },
+  "Kutxa Fundazioa Artegunea": {
+    "lat": 43.316555,
+    "lon": -1.975441,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "TABAKALERA",
+    "precision": "building"
+  },
+  "Kutxa Fundazioa Kubo": {
+    "lat": 43.324286,
+    "lon": -1.978794,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "KURSAAL",
+    "precision": "building"
+  },
+  "La Cripta": {
+    "lat": 43.3201,
+    "lon": -1.9864,
+    "fuente": "OSM"
+  },
+  "Lugaritz K.E.": {
+    "lat": 43.312336,
+    "lon": -2.002294,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "LUGARITZ LIBURUTEGIA"
+  },
+  "Mogambo": {
+    "lat": 43.32435,
+    "lon": -1.93781,
+    "fuente": "OSM"
+  },
+  "Museo San Telmo": {
+    "lat": 43.324999,
+    "lon": -1.984815,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "SAN TELMO MUSEOA"
+  },
+  "Musikene": {
+    "lat": 43.308647,
+    "lon": -2.009172,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "MUSIKENE"
+  },
+  "Plaza Easo": {
+    "lat": 43.314392,
+    "lon": -1.982499,
+    "fuente": "OSM"
+  },
+  "Pº Urumea + Ramon Labayen": {
+    "lat": 43.3216,
+    "lon": -1.9852,
+    "fuente": "OSM"
+  },
+  "Reale Arena": {
+    "lat": 43.302197,
+    "lon": -1.97413,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "ANOETAKO UDAL ESTADIOA"
+  },
+  "Tabakalera": {
+    "lat": 43.316555,
+    "lon": -1.975441,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "TABAKALERA",
+    "precision": "building"
+  },
+  "Teatro Principal": {
+    "lat": 43.322422,
+    "lon": -1.985672,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "ANTZOKI ZAHARRA"
+  },
+  "Victoria Eugenia": {
+    "lat": 43.322714,
+    "lon": -1.980662,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "VICTORIA EUGENIA ANTZOKIA"
+  },
+  "Tomasene K.E.": {
+    "lat": 43.317301,
+    "lon": -1.928135
+  },
+  "Club": {
+    "lat": null,
+    "lon": null,
+    "fuente": "Ambiguo: falta el edificio",
+    "precision": "ambiguous"
+  },
+  "Plaza de la Trinidad": {
+    "lat": 43.324294,
+    "lon": -1.986147
+  },
+  "Imanol Larzabal": {
+    "lat": 43.312294,
+    "lon": -2.002286,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "LUGARITZ KULTUR ETXEA",
+    "precision": "building"
+  },
+  "Teatro Victoria Eugenia Antzokia": {
+    "lat": 43.322714,
+    "lon": -1.980662,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "VICTORIA EUGENIA ANTZOKIA",
+    "precision": "building"
+  },
+  "Auditorio Kursaal": {
+    "lat": 43.324458,
+    "lon": -1.979115,
+    "precision": "venue"
+  },
+  "Victoria Eugenia Antzokia": {
+    "lat": 43.322714,
+    "lon": -1.980662,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "VICTORIA EUGENIA ANTZOKIA",
+    "precision": "building"
+  },
+  "Lugaritz Kultur Etxea": {
+    "lat": 43.312294,
+    "lon": -2.002286,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "LUGARITZ KULTUR ETXEA",
+    "precision": "building"
+  },
+  "Sala Imanol Larzabal": {
+    "lat": 43.312294,
+    "lon": -2.002286,
+    "fuente": "Ayuntamiento de Donostia",
+    "edificio": "LUGARITZ KULTUR ETXEA",
+    "precision": "building"
+  },
+  "Trinitate Plaza": {
+    "lat": 43.32432,
+    "lon": -1.986241,
+    "fuente": "Photon/OSM",
+    "precision": "matched-place"
+  }
+}

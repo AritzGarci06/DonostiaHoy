@@ -1,0 +1,301 @@
+import express from "express";
+import cors from "cors";
+import { obtenerEventos } from "./scraper.js";
+import { obtenerPartidosReal } from "./real.js";
+import { publicKey, addSubscription, removeSubscription, countSubscriptions, enviarResumen } from "./push.js";
+import {
+  fuentesAgenda,
+  fusionarEventos,
+  obtenerEventosDonostiaKultura,
+  obtenerEventosKulturklik,
+  obtenerEventosKursaal,
+} from "./sources.js";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+const LAT = 43.3183;
+const LON = -2.008;
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPORTS_FILE = path.resolve(__dirname, "../data/correcciones.json");
+const sourceStatus = {};
+const reportAttempts = new Map();
+let lastAgendaRefreshAt = 0;
+
+app.use(cors());
+app.use(express.json());
+
+// Cache simple con TTL
+const cache = new Map();
+async function cached(key, ttl, fn) {
+  const entry = cache.get(key);
+  if (entry && Date.now() - entry.ts < ttl) return entry.data;
+  const data = await fn();
+  cache.set(key, { data, ts: Date.now() });
+  return data;
+}
+
+function hoyDonostia() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(new Date());
+}
+
+function enRango(evento, fecha) {
+  if (!fecha) return true;
+  if (evento.fecha === fecha) return true;
+  if (evento.fechas?.length > 1) {
+    return fecha >= evento.fechas[0] && fecha <= evento.fechas[evento.fechas.length - 1];
+  }
+  return false;
+}
+
+function estimarMareas(fechaISO) {
+  // Aproximación armónica (M2 + S2) calibrada para la ría de Donostia
+  const base = new Date(`${fechaISO}T00:00:00+02:00`).getTime() / 3600000;
+  const puntos = [];
+  for (let h = 0; h < 24; h += 3) {
+    const t = base + h;
+    const nivel = 2.0 * Math.cos((2 * Math.PI * (t - 4.2)) / 12.42)
+      + 0.65 * Math.cos((2 * Math.PI * (t - 4.2)) / 12.0);
+    puntos.push({ hora: `${String(h).padStart(2, "0")}:00`, nivel: Number(nivel.toFixed(2)) });
+  }
+  return { estimado: true, nota: "Estimación armónica (M2+S2), no dato oficial", puntos };
+}
+
+async function getAgenda() {
+  return cached("agenda", 3600000, async () => {
+    const providers = [
+      ["Donostia.eus", obtenerEventos],
+      ["Donostia Kultura", obtenerEventosDonostiaKultura],
+      ["Kursaal", obtenerEventosKursaal],
+      ["Kulturklik", obtenerEventosKulturklik],
+    ];
+    const results = await Promise.allSettled(providers.map(([, load]) => load()));
+    const collections = [];
+    providers.forEach(([name], index) => {
+      const result = results[index];
+      sourceStatus[name] = {
+        ok: result.status === "fulfilled",
+        count: result.status === "fulfilled" ? result.value.length : 0,
+        updatedAt: new Date().toISOString(),
+        error: result.status === "rejected" ? result.reason?.message || "No disponible" : null,
+      };
+      if (result.status === "fulfilled") collections.push(result.value);
+    });
+    sourceStatus.Tabakalera = {
+      ok: false,
+      count: 0,
+      updatedAt: new Date().toISOString(),
+      error: "El sitio bloquea el acceso automatizado",
+    };
+    const updatedAt = new Date().toISOString();
+    const merged = fusionarEventos(collections).map((evento) => ({
+      ...evento,
+      actualizado: evento.actualizado || updatedAt,
+    }));
+    if (!merged.length && results.every((result) => result.status === "rejected")) {
+      throw new Error("No se pudo consultar ninguna fuente de agenda");
+    }
+    return merged;
+  });
+}
+
+async function getPartidos(fecha) {
+  return cached(`partidos-${fecha || "proximos"}`, 1800000, () => obtenerPartidosReal(fecha));
+}
+
+async function getEvents(fecha) {
+  const [agenda, partidos] = await Promise.all([getAgenda(), getPartidos(fecha)]);
+  return [...agenda, ...partidos];
+}
+
+async function getWeather() {
+  return cached("weather", 1800000, async () => {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=temperature_2m,precipitation,wind_speed_10m,weather_code&daily=sunrise,sunset&timezone=Europe/Madrid&forecast_days=3`;
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`Open-Meteo ${r.status}`);
+    const weather = await r.json();
+
+    let marine = null;
+    try {
+      const mUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&hourly=wave_height,wave_period,wave_direction&timezone=Europe/Madrid&forecast_days=2`;
+      const mr = await fetch(mUrl);
+      if (mr.ok) marine = await mr.json();
+    } catch (e) {}
+
+    const hoy = hoyDonostia();
+    return { weather, marine, mareas: estimarMareas(hoy) };
+  });
+}
+
+app.get("/api/health", (_req, res) => {
+  res.json({ ok: true, service: "DonostiaHoy backend", version: "1.0.0", suscripciones: countSubscriptions() });
+});
+
+app.get("/api/events", async (req, res) => {
+  try {
+    const { fecha, tipo, barrio, gratis, q } = req.query;
+    let eventos = await getEvents(fecha);
+    if (fecha) eventos = eventos.filter((e) => enRango(e, fecha));
+    if (tipo && tipo !== "todos") eventos = eventos.filter((e) => e.tipo.toLowerCase() === tipo.toLowerCase());
+    if (barrio) eventos = eventos.filter((e) => e.lugar.toLowerCase().includes(barrio.toLowerCase()));
+    if (gratis === "true") eventos = eventos.filter((e) => e.gratis);
+    if (gratis === "false") eventos = eventos.filter((e) => !e.gratis);
+    if (q) {
+      const s = q.toLowerCase();
+      eventos = eventos.filter((e) =>
+        e.titulo.toLowerCase().includes(s) || e.lugar.toLowerCase().includes(s) || e.tipo.toLowerCase().includes(s)
+      );
+    }
+    const base = await getEvents(fecha);
+    const tipos = [...new Set(base.map((e) => e.tipo))].sort();
+    const lugares = [...new Set(base.map((e) => e.lugar).filter(Boolean))].sort();
+    const sources = Object.fromEntries(Object.entries(sourceStatus).map(([name, status]) => {
+      const url = name === "Donostia.eus" ? "https://www.donostia.eus/es/agenda?delta=60"
+        : name === "Donostia Kultura" ? fuentesAgenda.DonostiaKultura
+          : name === "Kursaal" ? fuentesAgenda.Kursaal
+            : name === "Kulturklik" ? fuentesAgenda.Kulturklik
+              : fuentesAgenda.Tabakalera;
+      return [name, { ...status, url }];
+    }));
+    const ultimaActualizacion = Object.values(sources)
+      .map((source) => source.updatedAt)
+      .filter(Boolean)
+      .sort()
+      .at(-1) || null;
+    res.json({
+      count: eventos.length,
+      eventos,
+      tipos,
+      lugares,
+      sources,
+      updatedAt: ultimaActualizacion,
+    });
+  } catch (err) {
+    res.status(502).json({ error: "No se pudo cargar la agenda", detail: err.message });
+  }
+});
+
+app.post("/api/events/refresh", (req, res) => {
+  const now = Date.now();
+  if (now - lastAgendaRefreshAt < 60000) {
+    return res.status(429).json({ error: "La agenda se ha actualizado hace poco. Espera un minuto antes de volver a comprobarla." });
+  }
+  lastAgendaRefreshAt = now;
+  cache.delete("agenda");
+  for (const key of cache.keys()) {
+    if (key.startsWith("partidos-")) cache.delete(key);
+  }
+  res.json({ ok: true });
+});
+
+app.post("/api/reports", (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || "unknown";
+  const now = Date.now();
+  const attempts = (reportAttempts.get(ip) || []).filter((ts) => now - ts < 60000);
+  if (attempts.length >= 5) return res.status(429).json({ error: "Has enviado varios avisos. Prueba de nuevo en un minuto." });
+  const { eventId, title, message, email } = req.body || {};
+  if (typeof eventId !== "string" || typeof title !== "string" || typeof message !== "string"
+    || !eventId.trim() || !title.trim() || message.trim().length < 8 || message.length > 2000) {
+    return res.status(400).json({ error: "Revisa los datos del aviso (el mensaje debe tener al menos 8 caracteres)." });
+  }
+  attempts.push(now);
+  reportAttempts.set(ip, attempts);
+  const report = {
+    eventId: eventId.trim().slice(0, 120),
+    title: title.trim().slice(0, 300),
+    message: message.trim(),
+    email: typeof email === "string" ? email.trim().slice(0, 254) : "",
+    createdAt: new Date().toISOString(),
+  };
+  try {
+    const reports = fs.existsSync(REPORTS_FILE) ? JSON.parse(fs.readFileSync(REPORTS_FILE, "utf8")) : [];
+    reports.push(report);
+    fs.mkdirSync(path.dirname(REPORTS_FILE), { recursive: true });
+    fs.writeFileSync(REPORTS_FILE, JSON.stringify(reports.slice(-1000), null, 2));
+    res.status(201).json({ ok: true });
+  } catch (error) {
+    console.error("[reports]", error.message);
+    res.status(500).json({ error: "No se pudo guardar el aviso." });
+  }
+});
+
+app.get("/api/weather", async (_req, res) => {
+  try {
+    res.json(await getWeather());
+  } catch (err) {
+    res.status(502).json({ error: "No se pudo cargar el tiempo", detail: err.message });
+  }
+});
+
+app.get("/api/push/vapid", (_req, res) => {
+  res.json({ publicKey });
+});
+
+app.post("/api/push/subscribe", (req, res) => {
+  const { subscription } = req.body || {};
+  if (!subscription || !subscription.endpoint) {
+    return res.status(400).json({ error: "Suscripción inválida" });
+  }
+  const total = addSubscription(subscription);
+  res.json({ ok: true, suscripciones: total });
+});
+
+app.delete("/api/push/subscribe", (req, res) => {
+  const { endpoint } = req.body || {};
+  const total = removeSubscription(endpoint);
+  res.json({ ok: true, suscripciones: total });
+});
+
+app.post("/api/push/send", async (_req, res) => {
+  try {
+    const eventos = await getEvents(hoyDonostia());
+    const hoy = hoyDonostia();
+    const deHoy = eventos.filter((e) => enRango(e, hoy)).slice(0, 5);
+    const resultado = await enviarResumen({
+      title: "🌅 DonostiaHoy",
+      body: `Hoy en Donostia: ${deHoy.length} eventos. ${deHoy[0]?.titulo || "Descubre la agenda"}`,
+      url: "/",
+      fecha: hoy,
+      eventos: deHoy,
+    });
+    res.json(resultado);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Resumen diario a las 08:00 (hora local de Donostia)
+let ultimoEnvio = "";
+setInterval(async () => {
+  try {
+    const ahora = new Date();
+    const horaLocal = new Intl.DateTimeFormat("es-ES", {
+      timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hour12: false,
+    }).format(ahora);
+    const dia = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(ahora);
+    if (horaLocal === "08:00" && ultimoEnvio !== dia) {
+      ultimoEnvio = dia;
+      const eventos = await getEvents(hoyDonostia());
+      const hoy = hoyDonostia();
+      const deHoy = eventos.filter((e) => enRango(e, hoy)).slice(0, 5);
+      await enviarResumen({
+        title: "🌅 DonostiaHoy",
+        body: `Hoy en Donostia: ${deHoy.length} eventos. ${deHoy[0]?.titulo || "Descubre la agenda"}`,
+        url: "/",
+        fecha: hoy,
+        eventos: deHoy,
+      });
+      console.log("[push] Resumen diario enviado");
+    }
+  } catch (e) {
+    console.error("[push]", e.message);
+  }
+}, 30000);
+
+app.listen(PORT, () => {
+  console.log(`DonostiHoy backend running on http://localhost:${PORT}`);
+});

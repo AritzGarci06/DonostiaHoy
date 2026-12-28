@@ -1,0 +1,13 @@
+{
+  "name": "DonostiaHoy",
+  "short_name": "DonostiaHoy",
+  "description": "Qué hay hoy en Donostia / San Sebastián: eventos, tiempo, surf y mareas",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#f97316",
+  "lang": "es",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
