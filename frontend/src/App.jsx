@@ -8,7 +8,8 @@ import Mapa from "./components/Mapa.jsx";
 import Favoritos from "./components/Favoritos.jsx";
 import Ajustes from "./components/Ajustes.jsx";
 import Noticias from "./components/Noticias.jsx";
-import { IconSun, IconCalendar, IconPin, IconStar, IconSettings } from "./components/icons.jsx";
+import NoticiasPage from "./components/NoticiasPage.jsx";
+import { IconSun, IconCalendar, IconPin, IconStar, IconSettings, IconSparkles } from "./components/icons.jsx";
 import { getFavoritos } from "./lib/favoritos.js";
 import { getPlan, togglePlan } from "./lib/plan.js";
 import { guardarPreferencias, leerPreferencias } from "./lib/preferencias.js";
@@ -24,6 +25,7 @@ import { hoyISO } from "./lib/useApi.js";
 
 const TABS = [
   { key: "hoy", icon: IconSun, label: "nav.hoy" },
+  { key: "noticias", icon: IconSparkles, label: "nav.noticias" },
   { key: "eventos", icon: IconCalendar, label: "nav.eventos" },
   { key: "mapa", icon: IconPin, label: "nav.mapa" },
   { key: "favoritos", icon: IconStar, label: "nav.favoritos" },
@@ -192,6 +194,7 @@ export default function App() {
   const renderTab = () => {
     switch (tab) {
       case "hoy": return <Hoy {...props} />;
+      case "noticias": return <NoticiasPage onOpenEvento={setEventoDetalle} />;
       case "eventos": return <Eventos {...props} />;
       case "mapa": return <Mapa {...props} />;
       case "favoritos": return <Favoritos {...props} />;

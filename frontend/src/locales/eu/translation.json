@@ -2,7 +2,7 @@
   "app": { "name": "DonostiaHoy", "tagline": "Zer dago gaur Donostian", "actualizacionDisponible": "Bertsio berria eskuragarri dago.", "actualizarAhora": "Eguneratu orain" },
   "nav": {
     "hoy": "Gaur",
-    "eventos": "Ekitaldiak",
+    "noticias": "Albisteak",
     "mapa": "Mapa",
     "favoritos": "Gogokoak",
     "ajustes": "Ezarpenak",
@@ -169,7 +169,8 @@
   "noticias": {
   "title": "Gipuzkoako albisteak",
   "subtitulo": "Aktualitatea",
-  "leerMas": "Irakurri gehiago"
+  "leerMas": "Irakurri gehiago",
+  "descripcion": "Gipuzkoa eta Donostia/San Sebastiángo azken albisteak."
 },
   "common": {
     "cargando": "Kargatzen...",
