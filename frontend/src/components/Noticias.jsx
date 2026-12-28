@@ -9,10 +9,10 @@ export default function Noticias({ onOpen, showAll = false }) {
 
   if (loading) {
     return (
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {[0, 1, 2, 3].map((n) => (
           <div key={n} className="flex gap-4 rounded-2xl bg-slate-200/70 p-4 dark:bg-slate-800">
-            <div className="h-24 w-24 shrink-0 animate-pulse rounded-xl bg-slate-300 dark:bg-slate-700" />
+            <div className="h-32 w-32 shrink-0 animate-pulse rounded-xl bg-slate-300 dark:bg-slate-700" />
             <div className="flex-1 space-y-2">
               <div className="h-4 w-3/4 animate-pulse rounded bg-slate-300 dark:bg-slate-700" />
               <div className="h-3 w-full animate-pulse rounded bg-slate-300 dark:bg-slate-700" />
@@ -29,7 +29,7 @@ export default function Noticias({ onOpen, showAll = false }) {
   const noticias = showAll ? data.noticias : data.noticias.slice(0, 4);
 
   return (
-    <div className="space-y-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {noticias.map((noticia, index) => (
         <a
           key={index}
@@ -39,7 +39,7 @@ export default function Noticias({ onOpen, showAll = false }) {
           className="card group flex gap-4 p-3 transition hover:-translate-y-0.5 sm:p-4"
         >
           {noticia.imagen && (
-            <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl sm:h-28 sm:w-28">
+            <div className="h-32 w-32 shrink-0 overflow-hidden rounded-xl sm:h-36 sm:w-36">
               <img
                 src={noticia.imagen}
                 alt=""
