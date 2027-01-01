@@ -218,24 +218,21 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#f5f6f3] dark:bg-slate-950 relative overflow-x-hidden transition-colors">
-      <div className="pointer-events-none fixed -top-40 -right-28 w-[34rem] h-[34rem] rounded-full bg-orange-200/25 dark:bg-orange-900/10 blur-3xl" />
-      <div className="pointer-events-none fixed bottom-0 left-1/3 w-[30rem] h-[30rem] rounded-full bg-teal-200/20 dark:bg-teal-900/10 blur-3xl" />
-
+    <div className="min-h-screen flex bg-paper text-ink relative overflow-x-hidden">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex w-[272px] shrink-0 flex-col bg-white/75 dark:bg-slate-900/75 backdrop-blur-2xl border-r border-slate-200/70 dark:border-slate-800 sticky top-0 h-screen z-20 px-6 py-7">
-        <div className="flex items-center gap-3 mb-12">
-          <div className="w-12 h-12 rounded-[18px] bg-gradient-to-br from-orange-500 to-rose-500 flex items-center justify-center text-white shadow-lg shadow-orange-500/25 ring-4 ring-orange-50 dark:ring-orange-950/50">
+      <aside className="hidden lg:flex w-[264px] shrink-0 flex-col bg-surface border-r border-ink/10 sticky top-0 h-screen z-20 px-7 py-8">
+        <div className="flex items-center gap-3 mb-10">
+          <div className="w-11 h-11 rounded-xl bg-ria text-paper flex items-center justify-center">
             <IconSun className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">{t("app.name")}</h1>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">Donostia / San Sebastián</p>
+            <h1 className="font-display text-[22px] font-extrabold leading-none">{t("app.name")}</h1>
+            <p className="mt-1 text-xs text-ink/55">Donostia / San Sebastián</p>
           </div>
         </div>
 
-        <p className="px-3 mb-3 text-[10px] font-extrabold uppercase tracking-[.18em] text-slate-400">{t("nav.explorar")}</p>
-        <nav className="space-y-1.5 flex-1" aria-label={t("nav.explorar")}>
+        <p className="px-4 mb-2 text-xs font-semibold text-ink/45">{t("nav.explorar")}</p>
+        <nav className="flex-1" aria-label={t("nav.explorar")}>
           {TABS.map(({ key, icon: Icon, label }) => {
             const active = tab === key;
             return (
@@ -243,17 +240,16 @@ export default function App() {
                 key={key}
                 onClick={() => setTab(key)}
                 aria-current={active ? "page" : undefined}
-                className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-sm font-bold transition-all ${
-                  active
-                    ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-lg shadow-slate-900/10"
-                    : "text-slate-500 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800"
+                className={`relative w-full flex items-center gap-3.5 px-4 py-3.5 text-[15px] border-b border-ink/10 text-left ${
+                  active ? "font-bold text-ria" : "font-medium text-ink/65 hover:text-ink"
                 }`}
               >
-                <Icon className="w-[19px] h-[19px]" />
+                {active && <span className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-ria" aria-hidden="true" />}
+                <Icon className="w-[19px] h-[19px] shrink-0" />
                 {t(label)}
                 {key === "favoritos" && favoritosCount > 0 && (
-                  <span className={`ml-auto min-w-6 h-6 px-1.5 inline-flex items-center justify-center rounded-full text-[10px] font-extrabold ${
-                    active ? "bg-white/15 text-white dark:bg-slate-900/10 dark:text-slate-900" : "bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300"
+                  <span className={`ml-auto min-w-6 h-6 px-1.5 inline-flex items-center justify-center rounded-md text-[11px] font-bold ${
+                    active ? "bg-ria text-paper" : "bg-seafoam text-ink"
                   }`}>{favoritosCount}</span>
                 )}
               </button>
@@ -261,19 +257,20 @@ export default function App() {
           })}
         </nav>
 
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/50 dark:to-slate-800 border border-orange-100/70 dark:border-orange-900/40 mb-5">
-          <p className="text-xs font-extrabold text-slate-800 dark:text-white">{t("app.tagline")}</p>
-          <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 mt-1">{t("nav.sidebarHint")}</p>
+        <div className="p-4 rounded-xl bg-seafoam/40 border border-ink/10 mb-5">
+          <p className="font-display text-base font-bold leading-snug">{t("app.tagline")}</p>
+          <p className="text-xs leading-relaxed text-ink/65 mt-1.5">{t("nav.sidebarHint")}</p>
         </div>
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
-          <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">{t("ajustes.idioma")}</p>
-          <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 rounded-xl p-1">
+        <div className="pt-4 border-t border-ink/10">
+          <p className="text-xs font-semibold text-ink/50 mb-2">{t("ajustes.idioma")}</p>
+          <div className="flex gap-1">
             {LANGS.map((lng) => (
               <button
                 key={lng}
-                 onClick={() => cambiarIdioma(lng)}
-                className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold uppercase ${
-                  i18n.language === lng ? "bg-white dark:bg-slate-700 text-orange-600 shadow-sm" : "text-slate-400"
+                onClick={() => cambiarIdioma(lng)}
+                aria-pressed={i18n.language === lng}
+                className={`flex-1 py-1.5 rounded-lg text-xs font-bold ${
+                  i18n.language === lng ? "bg-ria text-paper" : "text-ink/55 hover:bg-seafoam/40"
                 }`}
               >
                 {lng}
@@ -288,36 +285,36 @@ export default function App() {
         <header className="lg:hidden sticky top-0 z-20 mobile-header">
           <div className="px-5 py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-[15px] bg-gradient-to-br from-orange-500 to-rose-500 flex items-center justify-center text-white shadow-lg shadow-orange-500/25">
+              <div className="w-10 h-10 rounded-xl bg-ria text-paper flex items-center justify-center">
                 <IconSun className="w-5 h-5" />
               </div>
               <div>
-                <h1 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">{t("app.name")}</h1>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 capitalize">{hoyTexto}</p>
+                <h1 className="font-display text-xl font-extrabold leading-none">{t("app.name")}</h1>
+                <p className="mt-1 text-xs text-ink/55 capitalize">{hoyTexto}</p>
               </div>
             </div>
             <button
               onClick={() => setDark(!dark)}
               aria-label={dark ? t("ajustes.temaClaro") : t("ajustes.temaOscuro")}
-              className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-300 text-lg"
+              className="w-10 h-10 rounded-xl border border-ink/10 bg-surface text-ink text-lg"
             >{dark ? "☀" : "☾"}</button>
           </div>
         </header>
 
-        <header className="hidden lg:flex items-center justify-between px-10 xl:px-14 pt-7 pb-1">
+        <header className="hidden lg:flex items-end justify-between px-10 xl:px-14 pt-8 pb-4 border-b border-ink/10">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-[.16em] text-orange-600 dark:text-orange-400">{t("app.tagline")}</p>
-            <p className="text-sm font-semibold text-slate-400 dark:text-slate-500 capitalize mt-1">{hoyTexto}</p>
+            <p className="font-display text-2xl font-bold leading-tight">{t("app.tagline")}</p>
+            <p className="text-sm text-ink/55 capitalize mt-1">{hoyTexto}</p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="flex items-center bg-white/70 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 rounded-xl p-1">
+            <div className="flex items-center border border-ink/10 rounded-xl p-1 bg-surface">
               {LANGS.map((lng) => (
                 <button
                   key={lng}
-                   onClick={() => cambiarIdioma(lng)}
+                  onClick={() => cambiarIdioma(lng)}
                   aria-pressed={i18n.language === lng}
-                  className={`px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold uppercase transition ${
-                    i18n.language === lng ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm" : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold ${
+                    i18n.language === lng ? "bg-ria text-paper" : "text-ink/55 hover:text-ink"
                   }`}
                 >{lng}</button>
               ))}
@@ -325,35 +322,39 @@ export default function App() {
             <button
               onClick={() => setDark(!dark)}
               aria-label={dark ? t("ajustes.temaClaro") : t("ajustes.temaOscuro")}
-              className="w-10 h-10 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 text-slate-600 dark:text-amber-300 text-lg hover:-translate-y-0.5 transition"
+              className="w-10 h-10 rounded-xl border border-ink/10 bg-surface text-ink text-lg"
             >{dark ? "☀" : "☾"}</button>
           </div>
         </header>
 
-        <main className="relative z-10 flex-1 w-full px-4 sm:px-6 lg:px-10 xl:px-14 pb-28 lg:pb-12 pt-5 lg:pt-7">
-          <div className="w-full max-w-[1500px] mx-auto">{renderTab()}</div>
+        <main className="relative z-10 flex-1 w-full px-4 sm:px-6 lg:px-10 xl:px-14 pb-28 lg:pb-12 pt-6 lg:pt-8">
+          <div className="w-full max-w-[1280px] mx-auto">{renderTab()}</div>
         </main>
       </div>
 
       {/* Mobile Bottom Nav */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-20 mobile-nav" aria-label={t("nav.explorar")}>
         <div className="max-w-xl mx-auto flex justify-around px-2 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))]">
-          {TABS.map(({ key, icon: Icon, label }) => (
-            <button
-              key={key}
-              onClick={() => setTab(key)}
-              aria-current={tab === key ? "page" : undefined}
-              className={`relative min-w-[58px] flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl transition-colors ${
-                tab === key ? "text-orange-600 dark:text-orange-400" : "text-slate-400 dark:text-slate-500"
-              }`}
-            >
-              <div className={`relative p-1.5 rounded-xl transition-all ${tab === key ? "bg-orange-100 dark:bg-orange-950/80" : ""}`}>
-                <Icon className="w-[19px] h-[19px]" />
-                {key === "favoritos" && favoritosCount > 0 && <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-orange-500 ring-2 ring-white dark:ring-slate-900" />}
-              </div>
-              <span className="text-[9px] font-extrabold">{t(label)}</span>
-            </button>
-          ))}
+          {TABS.map(({ key, icon: Icon, label }) => {
+            const active = tab === key;
+            return (
+              <button
+                key={key}
+                onClick={() => setTab(key)}
+                aria-current={active ? "page" : undefined}
+                className={`relative min-w-[58px] flex flex-col items-center gap-1 px-2.5 py-1 ${
+                  active ? "text-ria font-bold" : "text-ink/50"
+                }`}
+              >
+                {active && <span className="absolute top-0 h-[2px] w-8 bg-ria" aria-hidden="true" />}
+                <div className={`relative p-1.5 rounded-lg ${active ? "bg-seafoam/60" : ""}`}>
+                  <Icon className="w-[19px] h-[19px]" />
+                  {key === "favoritos" && favoritosCount > 0 && <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-ria ring-2 ring-paper" />}
+                </div>
+                <span className="text-[10px] font-semibold">{t(label)}</span>
+              </button>
+            );
+          })}
         </div>
       </nav>
 
@@ -366,11 +367,11 @@ export default function App() {
         />
       )}
       {swUpdateWorker && (
-        <div role="status" className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-bold text-white shadow-2xl dark:bg-white dark:text-slate-900 lg:bottom-6">
+        <div role="status" className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-ink/20 bg-ink text-paper px-5 py-3 text-sm font-semibold lg:bottom-6">
           <span>{t("app.actualizacionDisponible")}</span>
           <button
             onClick={aplicarActualizacion}
-            className="ml-3 rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-orange-600"
+            className="ml-3 rounded-lg bg-signal text-ink px-3 py-1.5 text-xs font-bold"
           >
             {t("app.actualizarAhora")}
           </button>
