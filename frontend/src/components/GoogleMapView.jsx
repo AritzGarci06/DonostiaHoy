@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { MarkerClusterer } from "@googlemaps/markerclusterer";
 
 let googleMapsPromise;
 
@@ -41,6 +42,7 @@ export default function GoogleMapView({ apiKey, eventos, dark, onOpenEvento, onE
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const markersRef = useRef([]);
+  const clusterRef = useRef(null);
   const [mapsApi, setMapsApi] = useState(null);
   const [error, setError] = useState("");
 
@@ -91,6 +93,8 @@ export default function GoogleMapView({ apiKey, eventos, dark, onOpenEvento, onE
 
   useEffect(() => {
     if (!mapsApi || !mapRef.current) return;
+    clusterRef.current?.setMap(null);
+    clusterRef.current = null;
     markersRef.current.forEach((marker) => marker.setMap(null));
     markersRef.current = eventos.map((evento) => {
       const marker = new mapsApi.Marker({
@@ -110,6 +114,16 @@ export default function GoogleMapView({ apiKey, eventos, dark, onOpenEvento, onE
       return marker;
     });
 
+    if (markersRef.current.length) {
+      try {
+        clusterRef.current = new MarkerClusterer({
+          map: mapRef.current,
+          markers: markersRef.current,
+          algorithmOptions: { gridSize: 45 },
+        });
+      } catch {}
+    }
+
     if (eventos.length) {
       const bounds = new mapsApi.LatLngBounds();
       eventos.forEach((evento) => bounds.extend({ lat: evento.coords.lat, lng: evento.coords.lon }));
@@ -119,6 +133,8 @@ export default function GoogleMapView({ apiKey, eventos, dark, onOpenEvento, onE
   }, [mapsApi, eventos, onOpenEvento]);
 
   useEffect(() => () => {
+    clusterRef.current?.setMap(null);
+    clusterRef.current = null;
     markersRef.current.forEach((marker) => marker.setMap(null));
     markersRef.current = [];
   }, []);

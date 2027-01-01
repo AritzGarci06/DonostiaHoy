@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
+import MarkerClusterGroup from "react-leaflet-cluster";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useFetch } from "../lib/useApi.js";
@@ -17,6 +18,17 @@ function iconoEvento(evento) {
     html: `<div style="width:32px;height:32px;border-radius:50%;background:${color};display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 4px 12px rgba(16,36,46,.22)">${inner}</div>`,
     iconSize: [32, 32],
     iconAnchor: [16, 16],
+  });
+}
+
+function iconoGrupo(cluster) {
+  const count = cluster.getChildCount();
+  const size = count < 10 ? 36 : count < 50 ? 42 : 48;
+  return L.divIcon({
+    className: "",
+    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:#0E6F66;color:#F2F3EE;display:flex;align-items:center;justify-content:center;border:3px solid #F2F3EE;box-shadow:0 4px 12px rgba(16,36,46,.25);font:700 13px 'Plus Jakarta Sans',sans-serif">${count}</div>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
   });
 }
 
@@ -122,15 +134,23 @@ export default function Mapa({ fecha, setFecha, onOpenEvento, dark }) {
                   url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 />
                 <AjustarVista eventos={eventos} />
-                {eventos.map((e) => (
-                  <Marker
-                    key={e.id}
-                    position={[e.coords.lat, e.coords.lon]}
-                    icon={iconoEvento(e)}
-                    title={e.titulo}
-                    eventHandlers={{ click: () => onOpenEvento?.(e) }}
-                  />
-                ))}
+                <MarkerClusterGroup
+                  iconCreateFunction={iconoGrupo}
+                  maxClusterRadius={45}
+                  showCoverageOnHover={false}
+                  spiderfyOnMaxZoom
+                  chunkedLoading
+                >
+                  {eventos.map((e) => (
+                    <Marker
+                      key={e.id}
+                      position={[e.coords.lat, e.coords.lon]}
+                      icon={iconoEvento(e)}
+                      title={e.titulo}
+                      eventHandlers={{ click: () => onOpenEvento?.(e) }}
+                    />
+                  ))}
+                </MarkerClusterGroup>
               </MapContainer>
             )
           )}
