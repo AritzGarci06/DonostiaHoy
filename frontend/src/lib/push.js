@@ -7,7 +7,7 @@ function urlBase64ToUint8Array(base64String) {
   return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0)));
 }
 
-export async function activarNotificaciones() {
+export async function activarNotificaciones(lang = "es", favoritos = []) {
   if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
     throw new Error("Tu navegador no soporta notificaciones push");
   }
@@ -29,7 +29,7 @@ export async function activarNotificaciones() {
   const response = await fetch(`${API_BASE_URL}/push/subscribe`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ subscription: sub.toJSON() }),
+    body: JSON.stringify({ subscription: sub.toJSON(), lang, favoritos }),
   });
   if (!response.ok) throw new Error("No se pudo registrar la suscripción");
   return true;
@@ -54,4 +54,19 @@ export async function estadoNotificaciones() {
   if (Notification.permission !== "granted") return false;
   const reg = await navigator.serviceWorker.ready;
   return Boolean(await reg.pushManager.getSubscription());
+}
+
+export async function sincronizarFavoritosPush(ids, lang = "es") {
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    if (Notification.permission !== "granted") return;
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) return;
+    await fetch(`${API_BASE_URL}/push/favoritos`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ endpoint: sub.endpoint, ids, lang }),
+    });
+  } catch {}
 }

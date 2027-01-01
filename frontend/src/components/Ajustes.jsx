@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconCheck, IconSparkles } from "./icons.jsx";
 import { activarNotificaciones, desactivarNotificaciones, estadoNotificaciones } from "../lib/push.js";
+import { getFavoritos } from "../lib/favoritos.js";
 import { useFetch } from "../lib/useApi.js";
 
 const IDIOMAS = [
@@ -40,7 +41,7 @@ export default function Ajustes({
     setPushLoading(true);
     try {
       if (pushOn) { await desactivarNotificaciones(); setPushOn(false); }
-      else { await activarNotificaciones(); setPushOn(true); }
+      else { await activarNotificaciones(i18n.language, getFavoritos()); setPushOn(true); }
       onChangePreferences?.({ avisoDiario: !pushOn });
     } catch (e) {
       setPushError(e.message);
@@ -229,6 +230,7 @@ export default function Ajustes({
             <div>
               <h3 className="font-display text-lg font-bold text-ink">{t("ajustes.notificaciones")}</h3>
               <p className="mt-1 text-xs leading-relaxed text-ink/55">{t("ajustes.notificacionesAyuda")}</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-ink/45">{t("ajustes.notificacionesFavoritos")}</p>
             </div>
             <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg ${
               pushOn ? "bg-seafoam text-ria" : "bg-seafoam/40 text-ink/55"

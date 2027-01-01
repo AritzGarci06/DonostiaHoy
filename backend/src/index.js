@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import { obtenerEventos } from "./scraper.js";
 import { obtenerPartidosReal } from "./real.js";
-import { publicKey, addSubscription, removeSubscription, countSubscriptions, enviarResumen } from "./push.js";
+import { publicKey, addSubscription, removeSubscription, countSubscriptions, enviarResumen, enviarAvisosFavoritos, setFavoritos } from "./push.js";
 import {
   fuentesAgenda,
   fusionarEventos,
@@ -323,12 +323,21 @@ app.get("/api/push/vapid", (_req, res) => {
 });
 
 app.post("/api/push/subscribe", (req, res) => {
-  const { subscription } = req.body || {};
+  const { subscription, lang, favoritos } = req.body || {};
   if (!subscription || !subscription.endpoint) {
     return res.status(400).json({ error: "Suscripción inválida" });
   }
-  const total = addSubscription(subscription);
+  const total = addSubscription(subscription, lang, favoritos);
   res.json({ ok: true, suscripciones: total });
+});
+
+app.post("/api/push/favoritos", (req, res) => {
+  const { endpoint, ids, lang } = req.body || {};
+  if (typeof endpoint !== "string" || !endpoint || !Array.isArray(ids)) {
+    return res.status(400).json({ error: "Datos inválidos" });
+  }
+  const ok = setFavoritos(endpoint, ids, lang);
+  res.status(ok ? 200 : 404).json({ ok });
 });
 
 app.delete("/api/push/subscribe", (req, res) => {
@@ -377,6 +386,9 @@ setInterval(async () => {
         eventos: deHoy,
       });
       console.log("[push] Resumen diario enviado");
+    }
+    if (countSubscriptions() > 0) {
+      await enviarAvisosFavoritos(await getAgenda());
     }
   } catch (e) {
     console.error("[push]", e.message);

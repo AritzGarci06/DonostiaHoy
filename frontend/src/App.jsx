@@ -25,6 +25,7 @@ import {
 } from "./lib/supabase.js";
 import { API_BASE_URL, hoyISO } from "./lib/useApi.js";
 import { sincronizarReportesPendientes } from "./lib/reportes.js";
+import { sincronizarFavoritosPush } from "./lib/push.js";
 
 const TABS = [
   { key: "hoy", icon: IconSun, label: "nav.hoy" },
@@ -139,10 +140,14 @@ export default function App() {
   }, [diaPlan]);
 
   useEffect(() => {
-    const actualizar = () => setFavoritosCount(getFavoritos().length);
+    const actualizar = () => {
+      const ids = getFavoritos();
+      setFavoritosCount(ids.length);
+      sincronizarFavoritosPush(ids, i18n.language);
+    };
     window.addEventListener("donostiahoy:favoritos", actualizar);
     return () => window.removeEventListener("donostiahoy:favoritos", actualizar);
-  }, []);
+  }, [i18n.language]);
 
   useEffect(() => {
     const handler = (event) => setSwUpdateWorker(event.detail?.worker || null);
