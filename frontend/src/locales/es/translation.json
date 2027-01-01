@@ -31,6 +31,8 @@
     "planesEncontrados": "Eventos en agenda",
     "planesGratis": "Gratis",
     "verAgenda": "Ver agenda",
+    "noticiasTitulo": "Lo que pasa en Gipuzkoa",
+    "verNoticias": "Ver noticias",
     "reintentar": "Volver a intentar",
     "cambiaFecha": "Prueba con otro día o explora toda la agenda.",
     "verMas": "Ver {{count}} eventos más",

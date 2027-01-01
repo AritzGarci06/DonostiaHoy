@@ -31,6 +31,8 @@
     "planesEncontrados": "Events listed",
     "planesGratis": "Free",
     "verAgenda": "Browse events",
+    "noticiasTitulo": "What's happening in Gipuzkoa",
+    "verNoticias": "See news",
     "reintentar": "Try again",
     "cambiaFecha": "Try another day or browse the full agenda.",
     "verMas": "See {{count}} more events",

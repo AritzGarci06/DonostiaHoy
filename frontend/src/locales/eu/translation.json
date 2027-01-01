@@ -31,6 +31,8 @@
     "planesEncontrados": "Agendako ekitaldiak",
     "planesGratis": "Doan",
     "verAgenda": "Agenda ikusi",
+    "noticiasTitulo": "Gipuzkoan gertatzen ari dena",
+    "verNoticias": "Berriak ikusi",
     "reintentar": "Saiatu berriro",
     "cambiaFecha": "Saiatu beste egun batekin edo arakatu agenda osoa.",
     "verMas": "Ikusi beste {{count}} ekitaldi",
