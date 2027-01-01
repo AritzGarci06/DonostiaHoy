@@ -16,7 +16,10 @@ export default function Eventos({ fecha, setFecha, onOpenEvento }) {
   const [orden, setOrden] = useState("hora");
   const [q, setQ] = useState("");
   const [ubicacion, setUbicacion] = useState(null);
-  const [radioKm, setRadioKm] = useState(5);
+  const [radioKm, setRadioKm] = useState(() => {
+    const guardado = Number(localStorage.getItem("donostiahoy:radioKm"));
+    return [1, 3, 5, 10, 20].includes(guardado) ? guardado : 5;
+  });
   const [geoError, setGeoError] = useState("");
   const [soloInfantiles, setSoloInfantiles] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -39,6 +42,10 @@ export default function Eventos({ fecha, setFecha, onOpenEvento }) {
     setTipo("todos");
     setLugar("todos");
   }, [i18n.language]);
+
+  useEffect(() => {
+    try { localStorage.setItem("donostiahoy:radioKm", String(radioKm)); } catch {}
+  }, [radioKm]);
   const fuentesActivas = Object.entries(data?.sources || {}).filter(([, source]) => source.ok).map(([name]) => name);
   const actualizado = data?.updatedAt
     ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(data.updatedAt))
