@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-label="DonostiaHoy — Tu agenda de Donostia, a tu ritmo">
+  <rect width="1200" height="300" fill="#F2F3EE"/>
+  <line x1="0" y1="1" x2="1200" y2="1" stroke="#0E6F66" stroke-width="3"/>
+  <line x1="0" y1="299" x2="1200" y2="299" stroke="#10242E" stroke-opacity="0.15" stroke-width="1"/>
+
+  <rect x="64" y="76" width="148" height="148" rx="22" fill="#0E6F66"/>
+  <path d="M88 168c14-14 28-14 42 0s28 14 42 0 28-14 42 0" fill="none" stroke="#CBE6DC" stroke-width="8" stroke-linecap="round"/>
+  <path d="M88 194c14-14 28-14 42 0s28 14 42 0 28-14 42 0" fill="none" stroke="#CBE6DC" stroke-opacity="0.55" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="168" cy="124" r="14" fill="#F26430"/>
+
+  <text x="252" y="158" fill="#10242E" font-family="Bricolage Grotesque, Plus Jakarta Sans, system-ui, -apple-system, Segoe UI, sans-serif" font-size="76" font-weight="800" letter-spacing="-2.5">Donostia<tspan fill="#0E6F66">Hoy</tspan></text>
+  <text x="256" y="204" fill="#10242E" fill-opacity="0.68" font-family="Plus Jakarta Sans, system-ui, -apple-system, Segoe UI, sans-serif" font-size="25" font-weight="500">Tu agenda de Donostia, a tu ritmo</text>
+
+  <g fill="none" stroke-linecap="round">
+    <path d="M900 214c36-28 72-28 108 0s72 28 108 0" stroke="#0E6F66" stroke-opacity="0.35" stroke-width="6"/>
+    <path d="M900 240c36-28 72-28 108 0s72 28 108 0" stroke="#0E6F66" stroke-opacity="0.2" stroke-width="6"/>
+    <circle cx="1116" cy="92" r="10" fill="#F26430" stroke="none"/>
+  </g>
+</svg>

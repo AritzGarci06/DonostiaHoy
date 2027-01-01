@@ -1,68 +1,66 @@
-# DonostiaHoy
+<p align="center">
+  <img src="docs/banner.svg" alt="DonostiaHoy — Tu agenda de Donostia, a tu ritmo" width="860">
+</p>
 
-Agenda personalizable de eventos de Donostia / San Sebastián. Se puede usar como invitado; favoritos, tema, idioma, intereses y plan diario se guardan en el dispositivo.
+<p align="center">
+  <a href="https://aritzgarci06.github.io/DonostiaHoy/"><strong>Abrir la app</strong></a>
+  ·
+  <img src="https://img.shields.io/badge/PWA-instalable-0E6F66" alt="PWA instalable">
+  <img src="https://img.shields.io/badge/idiomas-ES%20%C2%B7%20EU%20%C2%B7%20EN-0E6F66" alt="Español, euskera e inglés">
+  <img src="https://img.shields.io/badge/mapa-OpenStreetMap-0E6F66" alt="OpenStreetMap por defecto">
+</p>
 
-## Desarrollo local
+Agenda y noticias de Donostia / San Sebastián. Funciona sin iniciar sesión: favoritos, intereses, idioma, tema y plan del día se guardan en tu dispositivo.
 
-1. Instala dependencias en `frontend/` y `backend/` con `npm install`.
-2. Copia `frontend/.env.example` a `frontend/.env.local`.
-3. Arranca la API con `npm --prefix backend run dev`.
-4. En otra terminal, arranca Vite con `npm --prefix frontend run dev`.
+## Qué incluye
 
-Sin credenciales opcionales, la app sigue funcionando con favoritos locales y OpenStreetMap.
+- **Agenda viva** — Donostia.eus, Donostia Kultura, Kursaal, Kulturklik y Real Sociedad, sin duplicados.
+- **Multiidioma real** — títulos y descripciones de las fuentes oficiales en español, euskera e inglés.
+- **Cerca de ti** — filtro por radio y orden por distancia; la ubicación no sale del dispositivo.
+- **Mapa** — OpenStreetMap/Leaflet por defecto, Google Maps opcional.
+- **Plan del día** — ruta horaria en Google Maps, a pie o en transporte público.
+- **Sin conexión** — última agenda consultada en el dispositivo, con aviso si está desactualizada.
+- **Noticias de Gipuzkoa** — RSS público de El Diario Vasco, en su idioma original.
+- **Personalizable** — favoritos, intereses y tema claro u oscuro, con o sin cuenta.
 
-## Funciones de agenda
+## Arranque local
 
-- **Multiidioma oficial (es / eu / en):** al cambiar el idioma se traducen también los títulos, descripciones, categorías, lugares y precios de los eventos publicados por las fuentes oficiales en esos tres idiomas. Cuando una fuente no publica un idioma, se mantiene el texto original en español. Las noticias se publican en español (El Diario Vasco) y la app lo indica.
-- En **Eventos**, «Buscar cerca de mí» solicita permiso explícito del navegador; permite filtrar por radio y ordenar por distancia. La ubicación no se envía al backend ni se guarda.
-- Los eventos infantiles se filtran usando la categoría publicada por la fuente. La ficha solo muestra accesibilidad cuando la fuente la proporciona; la falta de información no se interpreta como falta de acceso.
-- Se puede pedir una comprobación manual de la agenda. Los eventos guardados que ya no aparecen se señalan para verificar en su fuente; esto no se presenta como confirmación de cancelación.
-- El plan del día permite abrir en Google Maps las paradas con coordenadas, por orden horario, a pie o en transporte público. Google Maps calcula los tiempos; DonostiaHoy no estima trayectos.
-- La última agenda consultada se guarda en el dispositivo para poder verla sin conexión. Se indica que los datos guardados podrían estar desactualizados.
-- El mapa usa OpenStreetMap/Leaflet por defecto y admite Google Maps de forma opcional.
+1. Instala dependencias: `npm --prefix frontend install` y `npm --prefix backend install`.
+2. Copia `frontend/.env.example` a `frontend/.env.local` (todo es opcional).
+3. Arranca la API: `npm --prefix backend run dev` (puerto 3001).
+4. En otra terminal, arranca la web: `npm --prefix frontend run dev` (puerto 5173).
 
-## Servicios opcionales
+## Configuración opcional
 
-### Sincronización de cuenta con Supabase
+| Variable | Qué activa | Notas |
+| --- | --- | --- |
+| `VITE_API_URL` | API propia | Por defecto `/api` (proxy de Vite a `localhost:3001`) |
+| `VITE_SUPABASE_URL` · `VITE_SUPABASE_ANON_KEY` | Sincronizar favoritos y preferencias | Ejecuta `supabase/schema.sql`; acceso por enlace de email y RLS por cuenta |
+| `VITE_GOOGLE_MAPS_API_KEY` | Google Maps | Exige activar facturación en Google Cloud; restringe la clave por referrer. Sin clave se usa OSM |
+| `VAPID_PUBLIC_KEY` · `VAPID_PRIVATE_KEY` | Notificaciones Web Push | Sin ellas, el backend genera `data/vapid.json` (excluido del repositorio) |
 
-- Crea un proyecto Supabase y ejecuta `supabase/schema.sql` en SQL Editor.
-- Configura `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en `frontend/.env.local`.
-- Habilita autenticación por email/enlace y configura la URL de redirección de desarrollo y producción en Supabase.
-- La app combina los favoritos de invitado con los de la cuenta al iniciar sesión. Las tablas tienen RLS para que cada cuenta solo pueda leer y modificar sus filas.
+Las suscripciones y los avisos de datos incorrectos se guardan en archivos locales; en un despliegue con disco efímero conviene sustituirlos por una base de datos.
 
-### Google Maps
+## Fuentes
 
-- Habilita Google Maps JavaScript API y facturación en Google Cloud.
-- Configura `VITE_GOOGLE_MAPS_API_KEY` en `frontend/.env.local`.
-- Restringe la clave por HTTP referrer a los dominios de la app y limita las APIs habilitadas. La clave del navegador es pública por diseño; nunca uses una clave de servidor aquí.
-- Si no hay clave o Google Maps no carga, el mapa cambia a OpenStreetMap/Leaflet.
+| Fuente | Contenido | Idiomas |
+| --- | --- | --- |
+| Donostia.eus | Agenda municipal | es · eu · en |
+| Donostia Kultura | Espectáculos y entradas | es · eu · en |
+| Kursaal | Agenda | es · eu · en |
+| Kulturklik | Agenda cultural de Donostia / San Sebastián | es · eu · en |
+| Real Sociedad (ESPN) | Partidos | — |
+| El Diario Vasco | Noticias de Gipuzkoa (RSS) | es |
 
-### Notificaciones Web Push
-
-- El backend genera y guarda un par de claves VAPID en `data/vapid.json` (excluido del repositorio). En despliegues sin disco persistente, configura `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY` como variables de entorno.
-- Las suscripciones y los reportes se guardan en `data/subscriptions.json` y `backend/data/correcciones.json`; en despliegues con disco efímero conviene sustituir este almacenamiento por una base de datos.
-
-Para desplegar la API en otro host, cambia `VITE_API_URL`.
-
-## Agenda y fuentes
-
-- Donostia.eus
-- Donostia Kultura
-- Kursaal
-- Kulturklik (solo resultados identificados como Donostia/San Sebastián)
-- Real Sociedad (ESPN)
-- Noticias: RSS público de El Diario Vasco (Gipuzkoa)
-- Tabakalera está identificada en el estado de fuentes, pero su web bloquea actualmente el acceso automatizado; no se muestran datos inventados.
-
-El backend cachea la agenda durante una hora, conserva los enlaces de origen y elimina duplicados por título, fecha, recinto y hora cuando esos datos están disponibles. Las coordenadas se validan contra el directorio municipal y un geocodificador; los lugares ambiguos no reciben un pin inventado.
+Tabakalera figura en el estado de fuentes, pero su web bloquea el acceso automatizado: no se muestran datos inventados. El backend cachea la agenda durante una hora, elimina duplicados y valida las coordenadas contra el directorio municipal; los lugares ambiguos no reciben un pin inventado. Más detalle en [`docs/fuentes.md`](docs/fuentes.md).
 
 ## Despliegue
 
-- Frontend: GitHub Pages mediante `.github/workflows/deploy.yml` (`GITHUB_PAGES=true`, `VITE_API_URL` como secreto del repositorio).
-- Backend: servicio Node en Render (Root Directory `backend`, Build `npm install`, Start `npm start`). Tras cambios en el backend, usar *Manual Deploy → Deploy latest commit*.
+- **Frontend:** GitHub Pages con `.github/workflows/deploy.yml` (`GITHUB_PAGES=true` y `VITE_API_URL` como secreto del repositorio).
+- **Backend:** servicio Node en Render (Root Directory `backend`, Build `npm install`, Start `npm start`). Tras cambios en el backend, *Manual Deploy → Deploy latest commit*.
 
-## Stack
+## Stack y privacidad
 
-- Frontend: React, Vite, Tailwind, Leaflet y Supabase JS.
-- Backend: Node.js, Express y Cheerio.
-- Notificaciones: Web Push.
+React · Vite · Tailwind · Leaflet · Supabase JS · Node.js · Express · Cheerio · Web Push.
+
+Uso sin cuenta obligatoria; «Buscar cerca de mí» pide permiso explícito y la ubicación permanece solo en memoria del dispositivo.
