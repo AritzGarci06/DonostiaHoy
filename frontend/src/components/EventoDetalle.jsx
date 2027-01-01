@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconPin, IconClock, IconTicket, IconStar, IconArrow } from "./icons.jsx";
 import { esFavorito, toggleFavorito } from "../lib/favoritos.js";
@@ -15,6 +15,25 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
   const [reportStatus, setReportStatus] = useState("");
   const [reportError, setReportError] = useState("");
   const [reportLoading, setReportLoading] = useState(false);
+
+  const closeRef = useRef(null);
+
+  useEffect(() => {
+    if (!evento) return;
+    const anterior = document.activeElement;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose?.();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = overflow;
+      anterior?.focus?.();
+    };
+  }, [evento, onClose]);
 
   if (!evento) return null;
 
@@ -64,11 +83,14 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={evento.titulo}
       className="fixed inset-0 z-50 bg-[#0B1720]/60 flex items-end sm:items-center justify-center p-0 sm:p-6"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl max-h-[90vh] overflow-auto rounded-t-2xl bg-surface p-6 text-ink sm:rounded-2xl sm:p-8"
+        className="w-full max-w-xl max-h-[90vh] overflow-auto overscroll-contain rounded-t-2xl bg-surface p-6 text-ink sm:rounded-2xl sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-6 h-1.5 w-12 rounded-full bg-ink/15 sm:hidden mx-auto" />
@@ -78,9 +100,10 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
             <h3 className="font-display mt-3 text-3xl font-extrabold leading-[1.1] text-ink">{evento.titulo}</h3>
           </div>
           <button
+            ref={closeRef}
             onClick={onClose}
             aria-label={t("detalle.cerrar")}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-seafoam/60 text-ink/65 transition hover:text-ink"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-seafoam/60 text-ink/65 transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ria"
           >
             ✕
           </button>

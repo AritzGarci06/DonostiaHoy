@@ -99,7 +99,7 @@ export default function GoogleMapView({ apiKey, eventos, dark, onOpenEvento, onE
         title: evento.titulo,
         icon: {
           path: mapsApi.SymbolPath.CIRCLE,
-          fillColor: evento.esReal ? "#dc2626" : evento.gratis ? "#059669" : "#ea580c",
+          fillColor: evento.esReal ? "#B91C1C" : evento.gratis ? "#F26430" : "#0E6F66",
           fillOpacity: 1,
           strokeColor: "#ffffff",
           strokeWeight: 2,
@@ -126,13 +126,13 @@ export default function GoogleMapView({ apiKey, eventos, dark, onOpenEvento, onE
   return (
     <div className="relative h-full min-h-[420px] w-full">
       {!mapsApi && !error && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-100 dark:bg-slate-800">
-          <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-orange-200 border-t-orange-600" />
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-seafoam/40">
+          <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-seafoam border-t-ria" />
           <span className="sr-only">Cargando Google Maps</span>
         </div>
       )}
-      {error && <p className="absolute left-3 top-3 z-10 rounded-lg bg-white/90 px-3 py-2 text-xs text-slate-600 shadow">{error}</p>}
-      <div ref={containerRef} className="h-full w-full rounded-[1.1rem]" />
+      {error && <p className="absolute left-3 top-3 z-10 rounded-lg border border-ink/10 bg-surface/90 px-3 py-2 text-xs text-ink/70">{error}</p>}
+      <div ref={containerRef} className="h-full w-full rounded-xl" />
     </div>
   );
 }
