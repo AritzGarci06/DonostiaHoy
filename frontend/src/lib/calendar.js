@@ -54,16 +54,25 @@ export function descargarICS(evento) {
   descargarAgendaICS([evento], evento.titulo || "DonostiaHoy-evento");
 }
 
+export function urlEvento(id) {
+  if (!id || typeof window === "undefined") return "";
+  const url = new URL(window.location.href);
+  url.hash = "";
+  url.searchParams.set("evento", String(id));
+  return url.toString();
+}
+
 export async function compartirEvento(evento) {
+  const enlace = urlEvento(evento?.id);
   const texto = `${evento.titulo} · ${evento.fecha} ${evento.hora} · ${evento.lugar} (${evento.precio})`;
   if (navigator.share) {
     try {
-      await navigator.share({ title: evento.titulo, text: texto, url: evento.enlace });
+      await navigator.share({ title: evento.titulo, text: texto, url: enlace || evento.enlace });
       return true;
     } catch (e) { if (e.name === "AbortError") return false; }
   }
   try {
-    await navigator.clipboard.writeText(`${texto}\n${evento.enlace || ""}`);
+    await navigator.clipboard.writeText([texto, enlace, evento.enlace].filter(Boolean).join("\n"));
     return "copiado";
   } catch {
     return false;

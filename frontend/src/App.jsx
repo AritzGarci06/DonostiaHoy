@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import "./i18n";
 
@@ -23,7 +23,7 @@ import {
   supabaseConfigured,
   sincronizarCuenta,
 } from "./lib/supabase.js";
-import { hoyISO } from "./lib/useApi.js";
+import { API_BASE_URL, hoyISO } from "./lib/useApi.js";
 
 const TABS = [
   { key: "hoy", icon: IconSun, label: "nav.hoy" },
@@ -41,6 +41,7 @@ export default function App() {
   const [tab, setTab] = useState("hoy");
   const [fechaSeleccionada, setFecha] = useState(null);
   const [eventoDetalle, setEventoDetalle] = useState(null);
+  const [eventoUrlId] = useState(() => new URLSearchParams(window.location.search).get("evento"));
   const [swUpdateWorker, setSwUpdateWorker] = useState(null);
   const [favoritosCount, setFavoritosCount] = useState(() => getFavoritos().length);
   const [preferences, setPreferences] = useState(() => leerPreferencias());
@@ -50,6 +51,42 @@ export default function App() {
   const [syncError, setSyncError] = useState("");
   const diaPlan = fechaSeleccionada || hoyISO();
   const [planIds, setPlanIds] = useState(() => getPlan(diaPlan));
+
+  const actualizarUrlEvento = useCallback((id) => {
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set("evento", String(id));
+    else url.searchParams.delete("evento");
+    window.history.replaceState({}, "", url);
+  }, []);
+
+  const abrirEvento = useCallback((evento) => {
+    setEventoDetalle(evento || null);
+    actualizarUrlEvento(evento?.id || null);
+  }, [actualizarUrlEvento]);
+
+  const cerrarEvento = useCallback(() => {
+    setEventoDetalle(null);
+    actualizarUrlEvento(null);
+  }, [actualizarUrlEvento]);
+
+  useEffect(() => {
+    if (!eventoUrlId) return undefined;
+    let activo = true;
+    const buscar = (eventos) => (eventos || []).find((e) => String(e.id) === String(eventoUrlId)) || null;
+    try {
+      const cache = JSON.parse(localStorage.getItem("donostiahoy:api-cache:/events") || "null");
+      const encontrado = buscar(cache?.data?.eventos);
+      if (activo && encontrado) setEventoDetalle(encontrado);
+    } catch {}
+    fetch(`${API_BASE_URL}/events`, { signal: AbortSignal.timeout(12000) })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        const encontrado = buscar(json?.eventos);
+        if (activo && encontrado) setEventoDetalle(encontrado);
+      })
+      .catch(() => {});
+    return () => { activo = false; };
+  }, [eventoUrlId]);
 
   const actualizarPreferencias = (cambios) => {
     const next = { ...preferences, ...cambios };
@@ -186,7 +223,7 @@ export default function App() {
   const props = {
     fecha,
     setFecha,
-    onOpenEvento: setEventoDetalle,
+    onOpenEvento: abrirEvento,
     onNavigate: setTab,
     preferences,
     planIds,
@@ -197,7 +234,7 @@ export default function App() {
   const renderTab = () => {
     switch (tab) {
       case "hoy": return <Hoy {...props} />;
-      case "noticias": return <NoticiasPage onOpenEvento={setEventoDetalle} />;
+      case "noticias": return <NoticiasPage onOpenEvento={abrirEvento} />;
       case "eventos": return <Eventos {...props} />;
       case "mapa": return <Mapa {...props} />;
       case "favoritos": return <Favoritos {...props} />;
@@ -366,7 +403,7 @@ export default function App() {
       {eventoDetalle && (
         <EventoDetalle
           evento={eventoEnIdioma(eventoDetalle, i18n.language)}
-          onClose={() => setEventoDetalle(null)}
+          onClose={cerrarEvento}
           onTogglePlan={manejarPlan}
           isPlanned={getPlan(fechaSeleccionada || eventoDetalle.fecha || eventoDetalle.fechas?.[0] || hoyISO()).includes(eventoDetalle.id)}
         />
