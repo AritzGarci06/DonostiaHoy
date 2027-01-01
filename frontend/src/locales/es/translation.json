@@ -206,6 +206,7 @@
     "enviarReporte": "Enviar aviso",
     "cancelar": "Cancelar",
     "reporteEnviado": "Gracias. Hemos recibido el aviso para revisar este evento.",
+    "reportePendiente": "Sin conexión: guardamos tu aviso y lo enviaremos cuando vuelva la red.",
     "reporteError": "No se pudo enviar el aviso. Inténtalo de nuevo más tarde."
   }
 }

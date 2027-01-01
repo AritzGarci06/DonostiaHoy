@@ -206,6 +206,7 @@
     "enviarReporte": "Send report",
     "cancelar": "Cancel",
     "reporteEnviado": "Thanks. We received your report to review this event.",
+    "reportePendiente": "Offline: we saved your report and will send it when you're back online.",
     "reporteError": "Couldn't send the report. Please try again later."
   }
 }

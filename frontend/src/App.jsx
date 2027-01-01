@@ -24,6 +24,7 @@ import {
   sincronizarCuenta,
 } from "./lib/supabase.js";
 import { API_BASE_URL, hoyISO } from "./lib/useApi.js";
+import { sincronizarReportesPendientes } from "./lib/reportes.js";
 
 const TABS = [
   { key: "hoy", icon: IconSun, label: "nav.hoy" },
@@ -51,6 +52,7 @@ export default function App() {
   const [syncError, setSyncError] = useState("");
   const diaPlan = fechaSeleccionada || hoyISO();
   const [planIds, setPlanIds] = useState(() => getPlan(diaPlan));
+  const [sinConexion, setSinConexion] = useState(() => typeof navigator !== "undefined" && navigator.onLine === false);
 
   const actualizarUrlEvento = useCallback((id) => {
     const url = new URL(window.location.href);
@@ -146,6 +148,21 @@ export default function App() {
     const handler = (event) => setSwUpdateWorker(event.detail?.worker || null);
     window.addEventListener("donostiahoy:sw-update", handler);
     return () => window.removeEventListener("donostiahoy:sw-update", handler);
+  }, []);
+
+  useEffect(() => {
+    const alConectar = () => {
+      setSinConexion(false);
+      sincronizarReportesPendientes().catch(() => {});
+    };
+    const alDesconectar = () => setSinConexion(true);
+    window.addEventListener("online", alConectar);
+    window.addEventListener("offline", alDesconectar);
+    if (navigator.onLine) sincronizarReportesPendientes().catch(() => {});
+    return () => {
+      window.removeEventListener("online", alConectar);
+      window.removeEventListener("offline", alDesconectar);
+    };
   }, []);
 
   const aplicarActualizacion = () => {
@@ -260,6 +277,11 @@ export default function App() {
   return (
     <>
     <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-ria focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-paper">{t("app.saltarContenido")}</a>
+      {sinConexion && (
+        <div role="status" className="fixed inset-x-0 top-0 z-40 bg-signal px-4 py-2 text-center text-xs font-bold text-ink">
+          {t("common.modoSinConexion")}
+        </div>
+      )}
     <div className="min-h-screen flex bg-paper text-ink relative overflow-x-hidden">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex w-[264px] shrink-0 flex-col bg-surface border-r border-ink/10 sticky top-0 h-screen z-20 px-7 py-8">

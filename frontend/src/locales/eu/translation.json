@@ -206,6 +206,7 @@
     "enviarReporte": "Bidali oharra",
     "cancelar": "Utzi",
     "reporteEnviado": "Eskerrik asko. Ekitaldi hau berrikusteko oharra jaso dugu.",
+    "reportePendiente": "Konexiorik gabe: zure oharra gorde dugu eta sarea itzultzean bidaliko dugu.",
     "reporteError": "Ezin izan da oharra bidali. Saiatu berriro geroago."
   }
 }

@@ -1,7 +1,35 @@
-const CACHE_NAME = "donostiahoy-shell-v3";
+const CACHE_NAME = "donostiahoy-shell-v4";
+const TILES_CACHE = "donostiahoy-tiles-v1";
 const SCOPE = self.registration.scope;
 const urlEnScope = (ruta) => new URL(ruta, SCOPE).toString();
 const SHELL = ["", "index.html", "manifest.json", "favicon.svg"].map(urlEnScope);
+const MAX_TILES = 400;
+
+const OFFLINE_HTML = `<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0E6F66">
+<title>DonostiaHoy — Sin conexión</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    background: #F2F3EE; color: #10242E; font-family: system-ui, sans-serif; }
+  main { max-width: 420px; text-align: center; }
+  h1 { font-size: 1.75rem; margin: 0 0 8px; color: #0E6F66; }
+  p { line-height: 1.6; color: #10242E; }
+  button { margin-top: 16px; border: 0; border-radius: 12px; background: #0E6F66;
+    color: #F2F3EE; padding: 12px 22px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sin conexión</h1>
+  <p>No hay red y todavía no se ha guardado la agenda en este dispositivo. Conéctate una vez para poder consultarla también sin conexión.</p>
+  <button onclick="location.reload()">Reintentar</button>
+</main>
+</body>
+</html>`;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -23,10 +51,30 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+async function cacheTile(req) {
+  const cache = await caches.open(TILES_CACHE);
+  const enCache = await cache.match(req);
+  if (enCache) return enCache;
+  const res = await fetch(req);
+  if (!res.ok) return res;
+  const copia = res.clone();
+  const claves = await cache.keys();
+  if (claves.length >= MAX_TILES) await cache.delete(claves[0]);
+  await cache.put(req, copia);
+  return res;
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+
+  // Tiles de OpenStreetMap: caché del área visitada para usar el mapa sin conexión
+  if (/(^|\.)tile\.openstreetmap\.org$/.test(url.hostname)) {
+    event.respondWith(cacheTile(req).catch(() => caches.match(req)));
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes("/api/") || url.pathname.startsWith("/src/") || url.pathname.includes("/@")) return;
 
@@ -40,7 +88,11 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(urlEnScope("")) || caches.match(req))
+        .catch(async () =>
+          (await caches.match(urlEnScope(""))) ||
+          (await caches.match(req)) ||
+          new Response(OFFLINE_HTML, { headers: { "Content-Type": "text/html; charset=utf-8" } })
+        )
     );
     return;
   }

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { IconPin, IconClock, IconTicket, IconStar, IconArrow } from "./icons.jsx";
 import { esFavorito, toggleFavorito } from "../lib/favoritos.js";
 import { descargarICS, googleCalendarUrl, compartirEvento } from "../lib/calendar.js";
-import { API_BASE_URL } from "../lib/useApi.js";
+import { enviarReporte } from "../lib/reportes.js";
 import { eventoEnIdioma } from "../lib/i18nEventos.js";
 
 export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned }) {
@@ -11,6 +11,7 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
   const [fav, setFav] = useState(esFavorito(evento.id));
   const [mensaje, setMensaje] = useState("");
   const [reportOpen, setReportOpen] = useState(false);
+  const [reportCategoria, setReportCategoria] = useState("datos");
   const [reportMessage, setReportMessage] = useState("");
   const [reportEmail, setReportEmail] = useState("");
   const [reportStatus, setReportStatus] = useState("");
@@ -57,19 +58,18 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
     setReportStatus("");
     setReportLoading(true);
     try {
-      const response = await fetch(`${API_BASE_URL}/reports`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          eventId: ev.id,
-          title: ev.titulo,
-          message: reportMessage,
-          email: reportEmail,
-        }),
+      const resultado = await enviarReporte({
+        eventId: ev.id,
+        title: ev.titulo,
+        message: reportMessage,
+        email: reportEmail,
+        categoria: reportCategoria,
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || t("detalle.reporteError"));
-      setReportStatus(t("detalle.reporteEnviado"));
+      if (resultado.estado === "pendiente") {
+        setReportStatus(t("detalle.reportePendiente"));
+      } else {
+        setReportStatus(t("detalle.reporteEnviado"));
+      }
       setReportMessage("");
       setReportEmail("");
       setReportOpen(false);
