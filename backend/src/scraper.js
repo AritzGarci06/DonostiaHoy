@@ -1,7 +1,7 @@
 import * as cheerio from "cheerio";
 import { geocodeLugar } from "./geocode.js";
 
-const AGENDA_URL = "https://www.donostia.eus/es/agenda?delta=60";
+const agendaUrl = (idioma) => `https://www.donostia.eus/${idioma}/agenda?delta=60`;
 
 function parsearPrecio(texto) {
   const t = (texto || "").trim();
@@ -11,9 +11,11 @@ function parsearPrecio(texto) {
 }
 
 function parsearFecha(texto) {
-  const m = (texto || "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
-  if (!m) return null;
-  return `${m[3]}-${m[2]}-${m[1]}`;
+  const ddmmyyyy = (texto || "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  if (ddmmyyyy) return `${ddmmyyyy[3]}-${ddmmyyyy[2]}-${ddmmyyyy[1]}`;
+  const yyyymmdd = (texto || "").match(/(\d{4})\/(\d{2})\/(\d{2})/);
+  if (yyyymmdd) return `${yyyymmdd[1]}-${yyyymmdd[2]}-${yyyymmdd[3]}`;
+  return null;
 }
 
 function hashSimple(str) {
@@ -22,8 +24,8 @@ function hashSimple(str) {
   return Math.abs(h).toString(36);
 }
 
-export async function obtenerEventos() {
-  const res = await fetch(AGENDA_URL, {
+export async function obtenerEventos(idioma = "es") {
+  const res = await fetch(agendaUrl(idioma), {
     headers: { "User-Agent": "DonostiaHoy/1.0 (+https://github.com/donostiahoy)" },
     signal: AbortSignal.timeout(18000),
   });
@@ -32,6 +34,7 @@ export async function obtenerEventos() {
   const $ = cheerio.load(html);
 
   const eventos = [];
+  let posicion = 0;
   $(".dtik-event-card").each((_, el) => {
     const card = $(el);
     const titulo = card.find(".dtik-event-card__content__title").text().trim().replace(/^['"]|['"]$/g, "");
@@ -49,15 +52,21 @@ export async function obtenerEventos() {
     const imagen = card.find(".dtik-event-card__image img").attr("src") || "";
     const euskaraz = card.find('img[alt="Euskaraz"]').length > 0;
 
-    // Rango de fechas (ej. 04/12/2026 - 06/01/2027)
+    // Rango de fechas (DD/MM/YYYY en ES/EN, YYYY/MM/DD en EU)
     const fechas = [...fechaTexto.matchAll(/(\d{2})\/(\d{2})\/(\d{4})/g)]
       .map((m) => `${m[3]}-${m[2]}-${m[1]}`);
+    if (!fechas.length) {
+      for (const m of fechaTexto.matchAll(/(\d{4})\/(\d{2})\/(\d{2})/g)) fechas.push(`${m[1]}-${m[2]}-${m[3]}`);
+    }
 
     eventos.push({
       id: hashSimple(titulo + fechaTexto),
+      clave: `donostia-eus:${posicion++}`,
+      idioma,
       titulo,
       tipo,
       lugar,
+      recinto: lugar,
       barrio: lugar,
       hora,
       fecha: fecha || fechas[0] || null,
@@ -72,12 +81,14 @@ export async function obtenerEventos() {
     });
   });
 
-  // Geocodificar lugares en paralelo (diccionario local + Nominatim)
-  await Promise.all(eventos.map(async (e) => {
-    e.coords = await geocodeLugar(e.lugar);
-    e.recinto = e.lugar;
-    e.ubicacionPrecision = e.coords?.precision || null;
-  }));
+  // Geocodificar solo la versión canónica (es); las traducciones no aportan coordenadas
+  if (idioma === "es") {
+    await Promise.all(eventos.map(async (e) => {
+      e.coords = await geocodeLugar(e.lugar);
+      e.recinto = e.lugar;
+      e.ubicacionPrecision = e.coords?.precision || null;
+    }));
+  }
 
   return eventos;
 }

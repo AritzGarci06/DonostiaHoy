@@ -96,6 +96,33 @@ function estimarMareas(fechaISO) {
   return { estimado: true, nota: "Estimación armónica (M2+S2), no dato oficial", puntos };
 }
 
+const IDIOMAS_AGENDA = ["es", "eu", "en"];
+const CAMPOS_TRADUCIBLES = [
+  "titulo", "descripcion", "tipo", "precio", "hora", "lugar", "recinto", "barrio", "gratis",
+];
+
+function combinarTraducciones(base, porIdioma) {
+  const indice = new Map();
+  for (const coleccion of porIdioma) {
+    for (const evento of coleccion || []) {
+      if (!evento.clave || evento.idioma === "es") continue;
+      const key = `${evento.fuente}:${evento.clave}`;
+      if (!indice.has(key)) indice.set(key, {});
+      const traduccion = {};
+      for (const campo of CAMPOS_TRADUCIBLES) {
+        const valor = evento[campo];
+        if (valor != null && valor !== "") traduccion[campo] = valor;
+      }
+      indice.get(key)[evento.idioma] = traduccion;
+    }
+  }
+  for (const evento of base) {
+    const traducciones = indice.get(`${evento.fuente}:${evento.clave}`);
+    if (traducciones && Object.keys(traducciones).length) evento.traducciones = traducciones;
+  }
+  return base;
+}
+
 async function getAgenda() {
   return cached("agenda", 3600000, async () => {
     const providers = [
@@ -104,8 +131,14 @@ async function getAgenda() {
       ["Kursaal", obtenerEventosKursaal],
       ["Kulturklik", obtenerEventosKulturklik],
     ];
-    const results = await Promise.allSettled(providers.map(([, load]) => load()));
-    const collections = [];
+    const tareas = IDIOMAS_AGENDA.flatMap((idioma) =>
+      providers.map(([, load]) => ({ idioma, load: () => load(idioma) }))
+    );
+    const results = await Promise.allSettled(tareas.map((tarea) => tarea.load()));
+    const porIdioma = { es: [], eu: [], en: [] };
+    results.forEach((result, index) => {
+      if (result.status === "fulfilled") porIdioma[tareas[index].idioma].push(result.value);
+    });
     providers.forEach(([name], index) => {
       const result = results[index];
       sourceStatus[name] = {
@@ -114,7 +147,6 @@ async function getAgenda() {
         updatedAt: new Date().toISOString(),
         error: result.status === "rejected" ? result.reason?.message || "No disponible" : null,
       };
-      if (result.status === "fulfilled") collections.push(result.value);
     });
     sourceStatus.Tabakalera = {
       ok: false,
@@ -123,11 +155,15 @@ async function getAgenda() {
       error: "El sitio bloquea el acceso automatizado",
     };
     const updatedAt = new Date().toISOString();
-    const merged = fusionarEventos(collections).map((evento) => ({
-      ...evento,
-      actualizado: evento.actualizado || updatedAt,
-    }));
-    if (!merged.length && results.every((result) => result.status === "rejected")) {
+    const merged = combinarTraducciones(
+      fusionarEventos(porIdioma.es).map((evento) => ({
+        ...evento,
+        actualizado: evento.actualizado || updatedAt,
+      })),
+      [...porIdioma.eu, ...porIdioma.en]
+    );
+    if (!merged.length && porIdioma.es.length === 0
+      && results.slice(0, providers.length).every((result) => result.status === "rejected")) {
       throw new Error("No se pudo consultar ninguna fuente de agenda");
     }
     return merged;

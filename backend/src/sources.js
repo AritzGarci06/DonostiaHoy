@@ -1,9 +1,12 @@
 import * as cheerio from "cheerio";
 import { geocodeLugar } from "./geocode.js";
 
-const DONOSTIA_KULTURA_URL = "https://tickets.donostiakultura.eus/list/events?lang=es&orderby=type";
-const KURSAAL_URL = "https://www.kursaal.eus/es/agenda/";
-const KULTURKLIK_URL = "https://kulturklik.euskadi.eus/webkklik00-shagenda/es/aa58aPublicoWar/agenda/sacarAgenda?locale=es";
+const donostiaKulturaUrl = (idioma) => `https://tickets.donostiakultura.eus/list/events?lang=${idioma}&orderby=type`;
+const kursaalUrl = (idioma) => `https://www.kursaal.eus/${idioma}/agenda/`;
+const kulturklikUrl = (idioma) => `https://kulturklik.euskadi.eus/webkklik00-shagenda/${idioma}/aa58aPublicoWar/agenda/sacarAgenda?locale=${idioma}`;
+const DONOSTIA_KULTURA_URL = donostiaKulturaUrl("es");
+const KURSAAL_URL = kursaalUrl("es");
+const KULTURKLIK_URL = kulturklikUrl("es");
 const MONTHS = {
   enero: 0, ene: 0, febrero: 1, feb: 1, marzo: 2, mar: 2, abril: 3, abr: 3,
   mayo: 4, may: 4, junio: 5, jun: 5, julio: 6, jul: 6, agosto: 7, ago: 7,
@@ -92,6 +95,7 @@ function tipoDesdeSlug(slug = "") {
 }
 
 async function completarCoordenadas(eventos, limiteLugares = 20) {
+  if (!eventos.length) return eventos;
   const lugares = [...new Set(eventos.map((e) => e.recinto || e.lugar).filter(Boolean))].slice(0, limiteLugares);
   const coordenadas = new Map(await Promise.all(
     lugares.map(async (lugar) => [lugar, await geocodeLugar(lugar)]),
@@ -103,8 +107,9 @@ async function completarCoordenadas(eventos, limiteLugares = 20) {
   return eventos;
 }
 
-export async function obtenerEventosDonostiaKultura() {
-  const html = await cargarHtml(DONOSTIA_KULTURA_URL);
+export async function obtenerEventosDonostiaKultura(idioma = "es") {
+  const fuenteUrl = donostiaKulturaUrl(idioma);
+  const html = await cargarHtml(fuenteUrl);
   const $ = cheerio.load(html);
   const eventos = [];
 
@@ -116,18 +121,21 @@ export async function obtenerEventosDonostiaKultura() {
     const dateNodes = item.find(".date .day").map((__, day) => $(day).text().trim()).get();
     if (!titulo || !lugar || !dateNodes.length || /cancelad[oa]|suspendid[oa]|anulad[oa]/i.test(item.text())) return;
 
-    const fecha = fechaDesdeTexto(dateNodes[0]);
-    if (!fecha) return;
-    const fechaFin = fechaDesdeTexto(dateNodes.at(-1)) || fecha;
+    const fecha = idioma === "es" ? fechaDesdeTexto(dateNodes[0]) : null;
+    if (idioma === "es" && !fecha) return;
+    const fechaFin = fecha ? fechaDesdeTexto(dateNodes.at(-1)) || fecha : null;
     const hora = item.find(".date .time").first().text().trim() || "Consultar";
     const titleLink = item.find("a.title").attr("href") || "";
     const productLink = item.find("a.product_link").attr("href") || "";
     const enlace = productLink || titleLink;
+    const productId = `${titleLink} ${productLink}`.match(/productId=(\d+)/)?.[1];
+    if (!productId) return;
     const slug = (item.attr("class") || "").match(/product_topic_([^\s]+)/)?.[1];
     const descripcion = item.find(".description").text().replace(/\s+/g, " ").trim();
-    const fechas = fechaFin !== fecha ? [fecha, fechaFin] : [fecha];
     const evento = {
       id: hashSimple(`${normalizar(titulo)}-${fecha}`),
+      clave: productId,
+      idioma,
       titulo,
       tipo: tipoDesdeSlug(slug),
       lugar,
@@ -135,25 +143,26 @@ export async function obtenerEventosDonostiaKultura() {
       barrio: lugar,
       hora,
       fecha,
-      fechas,
+      fechas: fecha ? (fechaFin !== fecha ? [fecha, fechaFin] : [fecha]) : [],
       fechaFin,
       precio: "Consultar",
       gratis: /gratis|doan|free/i.test(item.text()),
-      enlace: new URL(enlace, "https://tickets.donostiakultura.eus").href,
+      enlace: new URL(enlace, fuenteUrl).href,
       imagen: item.find(".product_image").attr("data-original") || item.find(".product_image").attr("src") || "",
       descripcion: descripcion.slice(0, 700),
       fuente: "Donostia Kultura",
-      fuenteUrl: DONOSTIA_KULTURA_URL,
+      fuenteUrl,
       actualizado: new Date().toISOString(),
     };
-    if (estaVigente(evento)) eventos.push(evento);
+    if (idioma === "es" ? estaVigente(evento) : true) eventos.push(evento);
   });
 
-  return completarCoordenadas(eventos);
+  return idioma === "es" ? completarCoordenadas(eventos) : eventos;
 }
 
-export async function obtenerEventosKursaal() {
-  const html = await cargarHtml(KURSAAL_URL);
+export async function obtenerEventosKursaal(idioma = "es") {
+  const fuenteUrl = kursaalUrl(idioma);
+  const html = await cargarHtml(fuenteUrl);
   const $ = cheerio.load(html);
   const eventos = [];
 
@@ -162,14 +171,18 @@ export async function obtenerEventosKursaal() {
     const titulo = item.find(".info h2.titulo a").first().text().trim();
     const enlace = item.find(".info h2.titulo a").attr("href") || "";
     const fechaTexto = item.find(".info .fecha").text().replace(/\s+/g, " ").trim();
-    if (!titulo || !fechaTexto || !enlace || /cancelad[oa]|suspendid[oa]|anulad[oa]/i.test(item.text())) return;
+    const slug = enlace.match(/\/agenda\/([^/?#]+)/)?.[1];
+    if (!titulo || !fechaTexto || !enlace || !slug || /cancelad[oa]|suspendid[oa]|anulad[oa]/i.test(item.text())) return;
 
-    const fechas = extraerFechasKursaal(fechaTexto);
-    if (!fechas.length) return;
+    // Las fechas canónicas se parsean solo de la versión en español
+    const fechas = idioma === "es" ? extraerFechasKursaal(fechaTexto) : [];
+    if (idioma === "es" && !fechas.length) return;
     const hora = fechaTexto.match(/\b([01]?\d|2[0-3]):[0-5]\d\b/)?.[0] || "Consultar";
-    const fecha = fechas[0];
+    const fecha = fechas[0] || null;
     const evento = {
       id: hashSimple(`${normalizar(titulo)}-${fecha}`),
+      clave: slug,
+      idioma,
       titulo,
       tipo: "Cultura",
       lugar: "Kursaal",
@@ -178,26 +191,28 @@ export async function obtenerEventosKursaal() {
       hora,
       fecha,
       fechas,
-      fechaFin: fechas.at(-1),
+      fechaFin: fechas.at(-1) || null,
       precio: "Consultar",
       gratis: false,
-      enlace: new URL(enlace, KURSAAL_URL).href,
+      enlace: new URL(enlace, fuenteUrl).href,
       imagen: item.find(".foto img").attr("src") || "",
       descripcion: item.find(".info .descripcion, .info .texto").text().replace(/\s+/g, " ").trim().slice(0, 700),
       fuente: "Kursaal",
-      fuenteUrl: KURSAAL_URL,
+      fuenteUrl,
       actualizado: new Date().toISOString(),
     };
-    if (estaVigente(evento)) eventos.push(evento);
+    if (idioma === "es" ? estaVigente(evento) : true) eventos.push(evento);
   });
 
-  return completarCoordenadas(eventos, 1);
+  return idioma === "es" ? completarCoordenadas(eventos, 1) : eventos;
 }
 
-export async function obtenerEventosKulturklik() {
-  const html = await cargarHtml(KULTURKLIK_URL);
+export async function obtenerEventosKulturklik(idioma = "es") {
+  const fuenteUrl = kulturklikUrl(idioma);
+  const html = await cargarHtml(fuenteUrl);
   const $ = cheerio.load(html);
   const eventos = [];
+  let posicion = 0;
 
   $(".resultado > li").each((_, element) => {
     const item = $(element);
@@ -210,7 +225,7 @@ export async function obtenerEventosKulturklik() {
     if (!titulo || !lugarTexto || !/^(?:donostia|san sebasti[aá]n)\b/i.test(ciudad.trim())
       || /cancelad[oa]|suspendid[oa]|anulad[oa]/i.test(item.text())) return;
 
-    const fechaMatch = enlace.match(/\/evento\/(\d{4})\/(\d{2})\/(\d{2})\//);
+    const fechaMatch = enlace.match(/\/(?:evento|ekitaldia)\/(\d{4})\/(\d{2})\/(\d{2})\//);
     if (!fechaMatch) return;
     const fecha = `${fechaMatch[1]}-${fechaMatch[2]}-${fechaMatch[3]}`;
     const lugar = lugarTexto.replace(/\s*\[[^\]]+\]\s*$/, "").trim();
@@ -218,6 +233,8 @@ export async function obtenerEventosKulturklik() {
     const image = item.find("img").attr("src") || "";
     const evento = {
       id: hashSimple(`${normalizar(titulo)}-${fecha}`),
+      clave: `${fecha}#${posicion++}`,
+      idioma,
       titulo,
       tipo: item.find("p.filtro").text().replace(/\([^)]*\)/g, "").trim() || "Cultura",
       lugar,
@@ -229,17 +246,17 @@ export async function obtenerEventosKulturklik() {
       fechaFin: fecha,
       precio: "Consultar",
       gratis: false,
-      enlace: new URL(enlace, KULTURKLIK_URL).href,
-      imagen: image ? new URL(image, KULTURKLIK_URL).href : "",
+      enlace: new URL(enlace, fuenteUrl).href,
+      imagen: image ? new URL(image, fuenteUrl).href : "",
       descripcion: item.find(".descripcion").text().replace(/\s+/g, " ").trim().slice(0, 700),
       fuente: "Kulturklik",
-      fuenteUrl: KULTURKLIK_URL,
+      fuenteUrl,
       actualizado: new Date().toISOString(),
     };
     if (estaVigente(evento)) eventos.push(evento);
   });
 
-  return completarCoordenadas(eventos, 10);
+  return idioma === "es" ? completarCoordenadas(eventos, 10) : eventos;
 }
 
 export const fuentesAgenda = {
