@@ -2,6 +2,7 @@
   "app": { "name": "DonostiaHoy", "tagline": "What's on today in Donostia", "actualizacionDisponible": "A new version is available.", "actualizarAhora": "Update now" },
   "nav": {
     "hoy": "Today",
+    "eventos": "Events",
     "noticias": "News",
     "mapa": "Map",
     "favoritos": "Favorites",

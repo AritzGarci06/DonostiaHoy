@@ -39,13 +39,13 @@ export default function Hoy({
   ];
   const fechaLarga = new Intl.DateTimeFormat(i18n.language, {
     weekday: "long", day: "numeric", month: "long",
-  }).format(new Date(`${f}T12:00:00`));
+  }).format(new Date(`${f}T12:00:00`)).replace(/^./, (c) => c.toUpperCase());
 
   return (
     <div className="space-y-7 lg:space-y-9">
       <section className="overflow-hidden rounded-2xl bg-ria text-paper">
         <div className="px-6 pt-7 sm:px-9 sm:pt-9">
-          <p className="text-sm font-semibold capitalize text-paper/75">{fechaLarga}</p>
+          <p className="text-sm font-semibold text-paper/75">{fechaLarga}</p>
           <h2 className="mt-3 max-w-3xl font-display text-[2.75rem] font-extrabold leading-[1.02] sm:text-6xl">
             {t("hoy.title")}
           </h2>

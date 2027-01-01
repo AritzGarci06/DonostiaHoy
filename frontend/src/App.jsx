@@ -177,7 +177,7 @@ export default function App() {
 
   const hoyTexto = new Intl.DateTimeFormat(i18n.language, {
     weekday: "long", day: "numeric", month: "long",
-  }).format(new Date());
+  }).format(new Date()).replace(/^./, (c) => c.toUpperCase());
 
   const fecha = fechaSeleccionada;
   const props = {
@@ -290,7 +290,7 @@ export default function App() {
               </div>
               <div>
                 <h1 className="font-display text-xl font-extrabold leading-none">{t("app.name")}</h1>
-                <p className="mt-1 text-xs text-ink/55 capitalize">{hoyTexto}</p>
+                <p className="mt-1 text-xs text-ink/55">{hoyTexto}</p>
               </div>
             </div>
             <button
@@ -304,7 +304,7 @@ export default function App() {
         <header className="hidden lg:flex items-end justify-between px-10 xl:px-14 pt-8 pb-4 border-b border-ink/10">
           <div>
             <p className="font-display text-2xl font-bold leading-tight">{t("app.tagline")}</p>
-            <p className="text-sm text-ink/55 capitalize mt-1">{hoyTexto}</p>
+            <p className="text-sm text-ink/55 mt-1">{hoyTexto}</p>
           </div>
           <div className="flex items-center gap-3">
             <div className="flex items-center border border-ink/10 rounded-xl p-1 bg-surface">

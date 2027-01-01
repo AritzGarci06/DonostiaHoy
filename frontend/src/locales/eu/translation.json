@@ -2,6 +2,7 @@
   "app": { "name": "DonostiaHoy", "tagline": "Zer dago gaur Donostian", "actualizacionDisponible": "Bertsio berria eskuragarri dago.", "actualizarAhora": "Eguneratu orain" },
   "nav": {
     "hoy": "Gaur",
+    "eventos": "Ekitaldiak",
     "noticias": "Albisteak",
     "mapa": "Mapa",
     "favoritos": "Gogokoak",
