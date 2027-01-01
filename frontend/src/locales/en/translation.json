@@ -93,7 +93,8 @@
     "ubicacionPrivada": "Your location is used only on this device and is not stored.",
     "geolocalizacionNoDisponible": "This device cannot share its location.",
     "geolocalizacionError": "Couldn't get your location. Check your browser permission.",
-    "ordenDistancia": "Nearest first"
+    "ordenDistancia": "Nearest first",
+    "enCurso": "Happening now"
   },
   "tiempo": {
     "title": "Weather and Surf",

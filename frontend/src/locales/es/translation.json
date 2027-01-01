@@ -93,7 +93,8 @@
     "ubicacionPrivada": "Tu ubicación solo se usa en este dispositivo y no se guarda.",
     "geolocalizacionNoDisponible": "Este dispositivo no permite compartir la ubicación.",
     "geolocalizacionError": "No se pudo obtener tu ubicación. Revisa el permiso del navegador.",
-    "ordenDistancia": "Más cercanos primero"
+    "ordenDistancia": "Más cercanos primero",
+    "enCurso": "En curso"
   },
   "tiempo": {
     "title": "Tiempo y Surf",
@@ -173,7 +174,7 @@
     "compartido": "Noticia compartida",
     "cerrar": "Cerrar noticia",
     "fuente": "El Diario Vasco",
-    "idiomaOriginal": "Las noticias se publican en el idioma original de la fuente (espa?ol)."
+    "idiomaOriginal": "Las noticias se publican en el idioma original de la fuente (español)."
   },
   "common": {
     "error": "Error al cargar datos",

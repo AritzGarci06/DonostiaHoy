@@ -6,6 +6,7 @@ import Noticias from "./Noticias.jsx";
 import { useFetch, hoyISO, sumarDias } from "../lib/useApi.js";
 import { rutaGoogleMaps } from "../lib/geo.js";
 import { eventoEnIdioma } from "../lib/i18nEventos.js";
+import { estaEnCurso } from "../lib/enCurso.js";
 
 export default function Hoy({
   fecha, setFecha, onOpenEvento, onNavigate, preferences, planIds = [], onTogglePlan,
@@ -211,7 +212,14 @@ export default function Hoy({
                     {index + 1}
                   </span>
                   <button onClick={() => onOpenEvento(evento)} className="min-w-0 flex-1 text-left">
-                    <span className="block truncate text-sm font-bold text-ink">{evento.titulo}</span>
+                    <span className="block truncate text-sm font-bold text-ink">
+                      {evento.titulo}
+                      {estaEnCurso(evento) && (
+                        <span className="ml-2 inline-block rounded-full bg-signal px-1.5 py-0.5 align-middle text-[10px] font-bold text-ink">
+                          {t("eventos.enCurso")}
+                        </span>
+                      )}
+                    </span>
                     <span className="mt-0.5 block truncate text-xs text-ink/55">{evento.hora} · {evento.recinto || evento.lugar}</span>
                   </button>
                   <button

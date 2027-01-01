@@ -93,7 +93,8 @@
     "ubicacionPrivada": "Zure kokapena gailu honetan soilik erabiltzen da eta ez da gordetzen.",
     "geolocalizacionNoDisponible": "Gailu honek ezin du kokapena partekatu.",
     "geolocalizacionError": "Ezin izan da kokapena lortu. Egiaztatu nabigatzailearen baimena.",
-    "ordenDistancia": "Hurbilenak lehenik"
+    "ordenDistancia": "Hurbilenak lehenik",
+    "enCurso": "Martxan"
   },
   "tiempo": {
     "title": "Eguraldia eta Surf",

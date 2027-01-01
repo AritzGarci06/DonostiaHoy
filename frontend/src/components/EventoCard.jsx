@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { IconPin, IconClock, IconStar } from "./icons.jsx";
 import { esFavorito, toggleFavorito } from "../lib/favoritos.js";
 import { eventoEnIdioma } from "../lib/i18nEventos.js";
+import { estaEnCurso } from "../lib/enCurso.js";
 
 function fechaBloque(evento, idioma) {
   const iso = evento.fecha || evento.fechas?.[0];
@@ -70,7 +71,12 @@ export default function EventoCard({ evento, onOpen, distanceKm }) {
               </span>
             )}
           </div>
-          <div className="mt-2 flex items-center gap-2">
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            {estaEnCurso(ev) && (
+              <span className="rounded-full bg-signal px-2 py-0.5 text-[10px] font-bold text-ink">
+                {t("eventos.enCurso")}
+              </span>
+            )}
             <span className="rounded-full bg-seafoam/60 px-2 py-0.5 text-[11px] text-ink/70">{ev.tipo}</span>
             <span className="text-[11px] text-ink/45">{ev.fuente}</span>
             {ev.euskaraz && <span className="rounded-full bg-ria px-1.5 py-0.5 text-[10px] font-bold text-paper">EU</span>}
