@@ -1,5 +1,5 @@
 {
-  "app": { "name": "DonostiaHoy", "tagline": "What's on today in Donostia", "actualizacionDisponible": "A new version is available.", "actualizarAhora": "Update now" },
+  "app": { "name": "DonostiaHoy", "tagline": "What's on today in Donostia", "actualizacionDisponible": "A new version is available.", "actualizarAhora": "Update now", "saltarContenido": "Skip to content" },
   "nav": {
     "hoy": "Today",
     "eventos": "Events",
@@ -173,10 +173,15 @@
   "title": "News from Gipuzkoa",
   "subtitulo": "Latest",
   "leerMas": "Read more",
-  "descripcion": "Latest news from Gipuzkoa and Donostia/San Sebastián."
+  "descripcion": "Latest news from Gipuzkoa and Donostia/San Sebastián.",
+  "abrirFuente": "Open in El Diario Vasco",
+  "compartir": "Share news",
+  "compartido": "News shared",
+  "cerrar": "Close news",
+  "fuente": "El Diario Vasco"
 },
   "common": {
-    "cargando": "Loading...",
+    "cargando": "Loading…",
     "error": "Error loading data",
     "gratis": "Free",
     "modoSinConexion": "Offline: showing the last agenda saved on this device; it may be out of date."

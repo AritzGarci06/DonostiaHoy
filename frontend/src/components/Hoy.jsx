@@ -44,9 +44,12 @@ export default function Hoy({
 
   const climaEfectivo = clima || climaDirecto;
   const now = new Date().getHours();
-  const temp = climaEfectivo?.weather?.hourly?.temperature_2m?.[now] ?? "—";
-  const wind = climaEfectivo?.weather?.hourly?.wind_speed_10m?.[now] ?? "—";
-  const ola = climaEfectivo?.marine?.hourly?.wave_height?.[now] ?? "—";
+  const fmt = (valor) => typeof valor === "number"
+    ? new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(valor)
+    : valor;
+  const temp = fmt(climaEfectivo?.weather?.hourly?.temperature_2m?.[now] ?? "—");
+  const wind = fmt(climaEfectivo?.weather?.hourly?.wind_speed_10m?.[now] ?? "—");
+  const ola = fmt(climaEfectivo?.marine?.hourly?.wave_height?.[now] ?? "—");
   const eventos = evData?.eventos || [];
   const gratuitos = eventos.filter((e) => e.gratis).length;
   const intereses = preferences?.categorias || [];
@@ -90,7 +93,7 @@ export default function Hoy({
               onClick={() => onNavigate("mapa")}
               className="inline-flex items-center gap-2 rounded-xl border border-paper/30 px-4 py-3 text-xs font-bold text-paper transition hover:bg-paper/10"
             >
-              <IconPin className="h-4 w-4" /> {t("nav.mapa")}
+              <IconPin className="h-4 w-4" aria-hidden="true" /> {t("nav.mapa")}
             </button>
           </div>
         </div>
@@ -104,7 +107,7 @@ export default function Hoy({
           </div>
           <div className="border-l border-paper/20 px-4 py-5 sm:px-7">
             <p className="flex items-center gap-1.5 text-xs font-semibold text-paper/70">
-              <IconWind className="h-3.5 w-3.5" /> {t("tiempo.viento")}
+              <IconWind className="h-3.5 w-3.5" aria-hidden="true" /> {t("tiempo.viento")}
             </p>
             <p className="mt-1 font-display text-xl font-bold leading-none sm:text-2xl">
               {wLoading && !climaEfectivo ? "—" : wind} <small className="text-xs font-semibold text-paper/70">km/h</small>
@@ -118,7 +121,7 @@ export default function Hoy({
           </div>
         </div>
         {wError && !climaEfectivo && (
-          <div className="border-t border-paper/20 px-5 py-2 sm:px-9">
+          <div role="status" aria-live="polite" className="border-t border-paper/20 px-5 py-2 sm:px-9">
             <button onClick={recargarW} className="text-xs font-semibold underline underline-offset-2">
               {t("hoy.reintentarTiempo")}
             </button>

@@ -1,5 +1,5 @@
 {
-  "app": { "name": "DonostiaHoy", "tagline": "Zer dago gaur Donostian", "actualizacionDisponible": "Bertsio berria eskuragarri dago.", "actualizarAhora": "Eguneratu orain" },
+  "app": { "name": "DonostiaHoy", "tagline": "Zer dago gaur Donostian", "actualizacionDisponible": "Bertsio berria eskuragarri dago.", "actualizarAhora": "Eguneratu orain", "saltarContenido": "Joan edukiara" },
   "nav": {
     "hoy": "Gaur",
     "eventos": "Ekitaldiak",
@@ -173,10 +173,15 @@
   "title": "Gipuzkoako albisteak",
   "subtitulo": "Aktualitatea",
   "leerMas": "Irakurri gehiago",
-  "descripcion": "Gipuzkoa eta Donostia/San Sebastiángo azken albisteak."
+  "descripcion": "Gipuzkoa eta Donostia/San Sebastiángo azken albisteak.",
+  "abrirFuente": "Ireki El Diario Vasco-n",
+  "compartir": "Partekatu albistea",
+  "compartido": "Albistea partekatuta",
+  "cerrar": "Itxi albistea",
+  "fuente": "El Diario Vasco"
 },
   "common": {
-    "cargando": "Kargatzen...",
+    "cargando": "Kargatzen…",
     "error": "Errorea datuak kargatzean",
     "gratis": "Doan",
     "modoSinConexion": "Konexiorik gabe: gailu honetan gordetako azken agenda erakusten dugu; zaharkituta egon daiteke."

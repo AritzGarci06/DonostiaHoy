@@ -9,6 +9,7 @@ import Favoritos from "./components/Favoritos.jsx";
 import Ajustes from "./components/Ajustes.jsx";
 import Noticias from "./components/Noticias.jsx";
 import NoticiasPage from "./components/NoticiasPage.jsx";
+import EventoDetalle from "./components/EventoDetalle.jsx";
 import { IconSun, IconCalendar, IconPin, IconStar, IconSettings, IconSparkles } from "./components/icons.jsx";
 import { getFavoritos } from "./lib/favoritos.js";
 import { getPlan, togglePlan } from "./lib/plan.js";
@@ -76,6 +77,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
     localStorage.setItem("donostiahoy:tema", dark ? "dark" : "light");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0B1720" : "#F2F3EE");
   }, [dark]);
 
   useEffect(() => {
@@ -218,6 +220,8 @@ export default function App() {
   };
 
   return (
+    <>
+    <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-ria focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-paper">{t("app.saltarContenido")}</a>
     <div className="min-h-screen flex bg-paper text-ink relative overflow-x-hidden">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex w-[264px] shrink-0 flex-col bg-surface border-r border-ink/10 sticky top-0 h-screen z-20 px-7 py-8">
@@ -327,7 +331,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="relative z-10 flex-1 w-full px-4 sm:px-6 lg:px-10 xl:px-14 pb-28 lg:pb-12 pt-6 lg:pt-8">
+        <main id="contenido" className="relative z-10 flex-1 w-full px-4 sm:px-6 lg:px-10 xl:px-14 pb-28 lg:pb-12 pt-6 lg:pt-8">
           <div className="w-full max-w-[1280px] mx-auto">{renderTab()}</div>
         </main>
       </div>
@@ -378,5 +382,6 @@ export default function App() {
         </div>
       )}
     </div>
+    </>
   );
 }

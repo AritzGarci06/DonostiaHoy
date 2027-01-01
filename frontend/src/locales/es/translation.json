@@ -1,5 +1,5 @@
 {
-  "app": { "name": "DonostiaHoy", "tagline": "Qué hay hoy en Donostia", "actualizacionDisponible": "Hay una nueva versión disponible.", "actualizarAhora": "Actualizar ahora" },
+  "app": { "name": "DonostiaHoy", "tagline": "Qué hay hoy en Donostia", "actualizacionDisponible": "Hay una nueva versión disponible.", "actualizarAhora": "Actualizar ahora", "saltarContenido": "Saltar al contenido" },
   "nav": {
     "hoy": "Hoy",
     "eventos": "Eventos",
@@ -173,10 +173,15 @@
   "title": "Noticias de Gipuzkoa",
   "subtitulo": "Actualidad",
   "leerMas": "Leer más",
-  "descripcion": "Las últimas noticias de Gipuzkoa y Donostia/San Sebastián."
+  "descripcion": "Las últimas noticias de Gipuzkoa y Donostia/San Sebastián.",
+  "abrirFuente": "Abrir en El Diario Vasco",
+  "compartir": "Compartir noticia",
+  "compartido": "Noticia compartida",
+  "cerrar": "Cerrar noticia",
+  "fuente": "El Diario Vasco"
 },
   "common": {
-    "cargando": "Cargando...",
+    "cargando": "Cargando…",
     "error": "Error al cargar datos",
     "gratis": "Gratis",
     "modoSinConexion": "Sin conexión: mostramos la última agenda guardada en este dispositivo; puede estar desactualizada."
