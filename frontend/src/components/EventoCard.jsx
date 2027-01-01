@@ -5,7 +5,7 @@ import { esFavorito, toggleFavorito } from "../lib/favoritos.js";
 import { eventoEnIdioma } from "../lib/i18nEventos.js";
 
 function fechaBloque(evento, idioma) {
-  const iso = ev.fecha || ev.fechas?.[0];
+  const iso = evento.fecha || evento.fechas?.[0];
   if (!iso) return null;
   const fecha = new Date(`${iso}T12:00:00`);
   if (Number.isNaN(fecha.getTime())) return null;

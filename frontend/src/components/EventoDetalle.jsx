@@ -46,7 +46,7 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
   };
 
   const manejarCompartir = async () => {
-    const r = await compartirEvento(evento);
+    const r = await compartirEvento(ev);
     if (r === "copiado") setMensaje(t("detalle.copiado"));
     else if (r === false) setMensaje(t("detalle.noCompartir"));
   };
