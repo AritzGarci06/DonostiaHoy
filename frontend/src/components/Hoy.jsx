@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconWind, IconPin, IconSparkles, IconTicket, IconCalendar } from "./icons.jsx";
 import EventoCard from "./EventoCard.jsx";
@@ -15,11 +15,38 @@ export default function Hoy({
   const f = fecha || hoy;
   const { data: evData, error: evError, loading: evLoading, recargar: recargarEv, offline: eventosOffline } = useFetch(`/events?fecha=${f}`);
   const { data: clima, error: wError, loading: wLoading, recargar: recargarW } = useFetch("/weather");
+  const [climaDirecto, setClimaDirecto] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("donostiahoy:weather-directo") || "null"); } catch { return null; }
+  });
 
+  useEffect(() => {
+    if (!wError) return undefined;
+    let activo = true;
+    (async () => {
+      try {
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=43.3183&longitude=-2.008&hourly=temperature_2m,precipitation,wind_speed_10m,weather_code&daily=sunrise,sunset&timezone=Europe/Madrid&forecast_days=3";
+        const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+        if (!r.ok) return;
+        const weather = await r.json();
+        let marine = null;
+        try {
+          const mr = await fetch("https://marine-api.open-meteo.com/v1/marine?latitude=43.3183&longitude=-2.008&hourly=wave_height,wave_period,wave_direction&timezone=Europe/Madrid&forecast_days=2", { signal: AbortSignal.timeout(8000) });
+          if (mr.ok) marine = await mr.json();
+        } catch {}
+        if (!activo) return;
+        const resultado = { weather, marine };
+        setClimaDirecto(resultado);
+        try { localStorage.setItem("donostiahoy:weather-directo", JSON.stringify(resultado)); } catch {}
+      } catch {}
+    })();
+    return () => { activo = false; };
+  }, [wError]);
+
+  const climaEfectivo = clima || climaDirecto;
   const now = new Date().getHours();
-  const temp = clima?.weather?.hourly?.temperature_2m?.[now] ?? "—";
-  const wind = clima?.weather?.hourly?.wind_speed_10m?.[now] ?? "—";
-  const ola = clima?.marine?.hourly?.wave_height?.[now] ?? "—";
+  const temp = climaEfectivo?.weather?.hourly?.temperature_2m?.[now] ?? "—";
+  const wind = climaEfectivo?.weather?.hourly?.wind_speed_10m?.[now] ?? "—";
+  const ola = climaEfectivo?.marine?.hourly?.wave_height?.[now] ?? "—";
   const eventos = evData?.eventos || [];
   const gratuitos = eventos.filter((e) => e.gratis).length;
   const intereses = preferences?.categorias || [];
@@ -72,7 +99,7 @@ export default function Hoy({
           <div className="px-5 py-5 sm:px-9">
             <p className="text-xs font-semibold text-paper/70">{t("hoy.tiempo")}</p>
             <p className="mt-1 font-display text-3xl font-bold leading-none sm:text-4xl">
-              {wLoading ? "—" : temp}°
+              {wLoading && !climaEfectivo ? "—" : temp}°
             </p>
           </div>
           <div className="border-l border-paper/20 px-4 py-5 sm:px-7">
@@ -80,13 +107,13 @@ export default function Hoy({
               <IconWind className="h-3.5 w-3.5" /> {t("tiempo.viento")}
             </p>
             <p className="mt-1 font-display text-xl font-bold leading-none sm:text-2xl">
-              {wLoading ? "—" : wind} <small className="text-xs font-semibold text-paper/70">km/h</small>
+              {wLoading && !climaEfectivo ? "—" : wind} <small className="text-xs font-semibold text-paper/70">km/h</small>
             </p>
           </div>
           <div className="border-l border-paper/20 px-4 py-5 sm:px-7">
             <p className="text-xs font-semibold text-paper/70">{t("tiempo.oleaje")}</p>
             <p className="mt-1 font-display text-xl font-bold leading-none sm:text-2xl">
-              {wLoading ? "—" : ola} <small className="text-xs font-semibold text-paper/70">m</small>
+              {wLoading && !climaEfectivo ? "—" : ola} <small className="text-xs font-semibold text-paper/70">m</small>
             </p>
           </div>
         </div>
