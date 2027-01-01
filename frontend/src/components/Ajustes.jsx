@@ -22,6 +22,7 @@ export default function Ajustes({
   const [accountLoading, setAccountLoading] = useState(false);
   const [accountMessage, setAccountMessage] = useState("");
   const [accountError, setAccountError] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
   const [updateChecking, setUpdateChecking] = useState(false);
   const [updateMessage, setUpdateMessage] = useState("");
   const { data: eventsData } = useFetch("/events");
@@ -97,36 +98,36 @@ export default function Ajustes({
 
   return (
     <div className="max-w-5xl space-y-6">
-      <div>
-        <p className="text-[10px] font-extrabold uppercase tracking-[.17em] text-orange-600 dark:text-orange-400">{t("ajustes.subtitulo")}</p>
-        <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">{t("ajustes.title")}</h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t("ajustes.intro")}</p>
+      <div className="border-b border-ink/10 pb-5">
+        <p className="text-sm font-semibold text-ria">{t("ajustes.subtitulo")}</p>
+        <h2 className="font-display mt-1 text-4xl font-extrabold leading-[1.05] text-ink sm:text-5xl">{t("ajustes.title")}</h2>
+        <p className="mt-2 text-sm text-ink/65">{t("ajustes.intro")}</p>
       </div>
 
-      <section className="card p-5">
+      <section className="card p-5 sm:p-6">
         <div className="mb-4">
-          <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">{t("ajustes.idioma")}</h3>
-          <p className="mt-1 text-xs text-slate-400">{t("ajustes.idiomaAyuda")}</p>
+          <h3 className="font-display text-lg font-bold text-ink">{t("ajustes.idioma")}</h3>
+          <p className="mt-1 text-xs text-ink/55">{t("ajustes.idiomaAyuda")}</p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {IDIOMAS.map((lang) => {
             const active = i18n.language === lang.code;
             return (
               <button
                 key={lang.code}
                 onClick={() => onChangePreferences?.({ idioma: lang.code })}
-                  className={`flex items-center gap-3 rounded-2xl border px-4 py-3.5 text-left transition-all ${
-                    active
-                      ? "border-orange-300 bg-orange-50/70 dark:border-orange-800 dark:bg-orange-950/40"
-                      : "border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700"
-                  }`}
-                  aria-pressed={active}
-                >
+                className={`flex items-center gap-3 rounded-xl border px-4 py-3.5 text-left transition-colors ${
+                  active
+                    ? "border-ria bg-seafoam/50 text-ria"
+                    : "border-ink/10 bg-seafoam/20 text-ink/70 hover:border-ria/40"
+                }`}
+                aria-pressed={active}
+              >
                 <span className="text-2xl">{lang.flag}</span>
-                <span className={`font-semibold text-sm ${active ? "text-orange-700 dark:text-orange-400" : "text-slate-700 dark:text-slate-200"}`}>
+                <span className={`text-sm font-semibold ${active ? "text-ria" : "text-ink/80"}`}>
                   {lang.label}
                 </span>
-                {active && <IconCheck className="w-4 h-4 ml-auto text-orange-600" />}
+                {active && <IconCheck className="ml-auto h-4 w-4 text-ria" />}
               </button>
             );
           })}
@@ -135,8 +136,8 @@ export default function Ajustes({
 
       <section className="card p-5 sm:p-6">
         <div className="mb-4">
-          <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">{t("ajustes.intereses")}</h3>
-          <p className="mt-1 text-xs text-slate-400">{t("ajustes.interesesAyuda")}</p>
+          <h3 className="font-display text-lg font-bold text-ink">{t("ajustes.intereses")}</h3>
+          <p className="mt-1 text-xs text-ink/55">{t("ajustes.interesesAyuda")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {categories.map((category) => {
@@ -147,10 +148,10 @@ export default function Ajustes({
                 type="button"
                 onClick={() => toggleCategory(category)}
                 aria-pressed={active}
-                className={`rounded-full border px-3.5 py-2 text-xs font-bold transition ${
+                className={`rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${
                   active
-                    ? "border-orange-300 bg-orange-50 text-orange-700 dark:border-orange-800 dark:bg-orange-950/50 dark:text-orange-300"
-                    : "border-slate-200 bg-white text-slate-500 hover:border-orange-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                    ? "border-ria bg-ria text-paper"
+                    : "border-ink/10 bg-surface text-ink/65 hover:border-ria/40 hover:text-ria"
                 }`}
               >
                 {active && <span className="mr-1.5">✓</span>}{category}
@@ -158,27 +159,27 @@ export default function Ajustes({
             );
           })}
         </div>
-        <p className="mt-3 text-[11px] text-slate-400">{t("ajustes.interesesNota")}</p>
+        <p className="mt-3 text-[11px] text-ink/45">{t("ajustes.interesesNota")}</p>
       </section>
 
       <section className="card p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-lg dark:bg-sky-950">✉️</div>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-seafoam text-lg text-ria">✉️</div>
           <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">{t("ajustes.cuenta")}</h3>
-            <p className="mt-1 text-xs leading-relaxed text-slate-400">{t("ajustes.cuentaAyuda")}</p>
+            <h3 className="font-display text-lg font-bold text-ink">{t("ajustes.cuenta")}</h3>
+            <p className="mt-1 text-xs leading-relaxed text-ink/55">{t("ajustes.cuentaAyuda")}</p>
           </div>
         </div>
         {!authConfigured ? (
-          <div className="mt-4 rounded-xl bg-slate-50 p-4 text-xs leading-relaxed text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+          <div className="mt-4 rounded-xl bg-seafoam/30 p-4 text-xs leading-relaxed text-ink/65">
             {t("ajustes.cuentaNoConfigurada")}
-            <code className="mt-2 block break-all text-[10px]">VITE_SUPABASE_URL · VITE_SUPABASE_ANON_KEY</code>
+            <code className="mt-2 block break-all text-[10px] text-ink/45">VITE_SUPABASE_URL · VITE_SUPABASE_ANON_KEY</code>
           </div>
         ) : user ? (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-seafoam/30 p-4">
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">{user.email}</p>
-              <p className="mt-1 text-[11px] text-slate-400">
+              <p className="truncate text-sm font-bold text-ink">{user.email}</p>
+              <p className="mt-1 text-[11px] text-ink/55">
                 {syncing ? t("ajustes.sincronizando") : t("ajustes.cuentaSincronizada")}
               </p>
             </div>
@@ -186,7 +187,7 @@ export default function Ajustes({
               type="button"
               onClick={handleSignOut}
               disabled={signingOut}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className="rounded-xl border border-ink/10 bg-surface px-4 py-2.5 text-xs font-bold text-ink/70 hover:border-ria hover:text-ria disabled:opacity-50"
             >
               {signingOut ? t("ajustes.procesando") : t("ajustes.cerrarSesion")}
             </button>
@@ -202,20 +203,20 @@ export default function Ajustes({
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder={t("ajustes.email")}
-              className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none focus:border-orange-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="min-w-0 flex-1 rounded-xl border border-ink/10 bg-seafoam/30 px-4 py-3 text-sm text-ink outline-none focus:border-ria"
             />
             <button
               type="submit"
               disabled={accountLoading}
-              className="rounded-xl bg-slate-900 px-5 py-3 text-xs font-extrabold text-white hover:bg-slate-800 disabled:opacity-50 dark:bg-white dark:text-slate-900"
+              className="rounded-xl bg-ria px-5 py-3 text-xs font-bold text-paper hover:opacity-90 disabled:opacity-50"
             >
               {accountLoading ? t("ajustes.procesando") : t("ajustes.enviarEnlace")}
             </button>
           </form>
         )}
-        {accountMessage && <p role="status" className="mt-3 text-xs font-semibold text-emerald-600">{accountMessage}</p>}
+        {accountMessage && <p role="status" className="mt-3 text-xs font-semibold text-ria">{accountMessage}</p>}
         {(accountError || syncError) && (
-          <div role="alert" className="mt-3 flex items-start justify-between gap-3 text-xs text-red-600">
+          <div role="alert" className="mt-3 flex items-start justify-between gap-3 text-xs text-signal">
             <span>{accountError || syncError}</span>
             {syncError && <button type="button" onClick={onClearSyncError} className="font-bold underline">{t("ajustes.cerrar")}</button>}
           </div>
@@ -226,10 +227,12 @@ export default function Ajustes({
         <section className="card flex flex-col justify-between gap-5 p-5 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">{t("ajustes.notificaciones")}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-400">{t("ajustes.notificacionesAyuda")}</p>
+              <h3 className="font-display text-lg font-bold text-ink">{t("ajustes.notificaciones")}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-ink/55">{t("ajustes.notificacionesAyuda")}</p>
             </div>
-            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg ${pushOn ? "bg-emerald-100 dark:bg-emerald-950" : "bg-slate-100 dark:bg-slate-800"}`}>
+            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg ${
+              pushOn ? "bg-seafoam text-ria" : "bg-seafoam/40 text-ink/55"
+            }`}>
               🔔
             </span>
           </div>
@@ -237,8 +240,8 @@ export default function Ajustes({
             onClick={togglePush}
             disabled={pushLoading}
             aria-pressed={pushOn}
-            className={`w-full rounded-xl px-4 py-3 text-xs font-extrabold transition-colors ${
-              pushOn ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200 dark:bg-emerald-950 dark:text-emerald-300" : "bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+            className={`w-full rounded-xl px-4 py-3 text-xs font-bold transition-colors ${
+              pushOn ? "bg-seafoam text-ria" : "bg-ria text-paper hover:opacity-90"
             }`}
           >
             {pushLoading ? t("ajustes.procesando") : pushOn ? t("ajustes.activadas") : t("ajustes.activar")}
@@ -248,31 +251,31 @@ export default function Ajustes({
         <section className="card flex flex-col justify-between gap-5 p-5 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">{t("ajustes.tema")}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-400">{t("ajustes.temaAyuda")}</p>
+              <h3 className="font-display text-lg font-bold text-ink">{t("ajustes.tema")}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-ink/55">{t("ajustes.temaAyuda")}</p>
             </div>
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg dark:bg-indigo-950">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-seafoam text-lg text-ria">
               {dark ? "🌙" : "☀️"}
             </span>
           </div>
           <button
             onClick={() => setDark(!dark)}
-            className="w-full rounded-xl bg-slate-100 px-4 py-3 text-xs font-extrabold text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            className="w-full rounded-xl bg-seafoam/40 px-4 py-3 text-xs font-bold text-ink transition-colors hover:bg-seafoam"
           >
             {dark ? t("ajustes.temaClaro") : t("ajustes.temaOscuro")}
           </button>
         </section>
       </div>
 
-      {pushError && <p className="text-xs text-red-600">{pushError}</p>}
+      {pushError && <p className="text-xs text-signal">{pushError}</p>}
 
       <section className="card flex items-start gap-4 p-5 sm:p-6">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-seafoam text-ria">
           <IconSparkles className="h-5 w-5" />
         </div>
         <div>
-          <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">{t("ajustes.privacidad")}</h3>
-          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+          <h3 className="font-display text-lg font-bold text-ink">{t("ajustes.privacidad")}</h3>
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink/65">
             {user ? t("ajustes.privacidadCuenta") : t("ajustes.privacidadAyuda")}
           </p>
         </div>
@@ -280,21 +283,21 @@ export default function Ajustes({
 
       <section className="card p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-lg dark:bg-slate-800">🔄</div>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-seafoam text-lg text-ria">🔄</div>
           <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">{t("ajustes.actualizacion")}</h3>
-            <p className="mt-1 text-xs leading-relaxed text-slate-400">{t("ajustes.actualizacionAyuda")}</p>
+            <h3 className="font-display text-lg font-bold text-ink">{t("ajustes.actualizacion")}</h3>
+            <p className="mt-1 text-xs leading-relaxed text-ink/55">{t("ajustes.actualizacionAyuda")}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={checkForUpdate}
           disabled={updateChecking}
-          className="mt-4 w-full rounded-xl bg-slate-900 px-4 py-3 text-xs font-extrabold text-white hover:bg-slate-800 disabled:opacity-50 dark:bg-white dark:text-slate-900"
+          className="mt-4 w-full rounded-xl bg-ria px-4 py-3 text-xs font-bold text-paper hover:opacity-90 disabled:opacity-50"
         >
           {updateChecking ? t("ajustes.comprobandoActualizacion") : t("ajustes.comprobarActualizacion")}
         </button>
-        {updateMessage && <p role="status" className="mt-3 text-xs text-slate-500 dark:text-slate-400">{updateMessage}</p>}
+        {updateMessage && <p role="status" className="mt-3 text-xs text-ink/55">{updateMessage}</p>}
       </section>
     </div>
   );

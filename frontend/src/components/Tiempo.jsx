@@ -10,7 +10,7 @@ export default function Tiempo() {
   if (loading) {
     return (
       <div className="flex justify-center py-20">
-        <div className="animate-spin rounded-full h-8 w-8 border-[3px] border-orange-200 border-t-orange-600" />
+        <div className="animate-spin rounded-full h-8 w-8 border-[3px] border-seafoam border-t-ria" />
       </div>
     );
   }
@@ -18,8 +18,8 @@ export default function Tiempo() {
   if (error || !data?.weather?.hourly) {
     return (
       <div className="card p-6 text-center">
-        <p className="text-sm text-red-600">{t("common.error")}</p>
-        <button onClick={recargar} className="mt-3 text-xs font-bold text-orange-600 underline">Reintentar</button>
+        <p className="text-sm font-semibold text-signal">{t("common.error")}</p>
+        <button onClick={recargar} className="mt-3 text-xs font-bold text-ria underline">Reintentar</button>
       </div>
     );
   }
@@ -38,75 +38,74 @@ export default function Tiempo() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">{t("tiempo.title")}</h2>
+      <h2 className="font-display text-4xl font-extrabold text-ink">{t("tiempo.title")}</h2>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-600 p-7 text-white shadow-xl shadow-blue-500/20">
-          <div className="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-white/10 blur-xl" />
-          <div className="absolute right-6 top-6 opacity-20"><IconSun className="w-28 h-28" /></div>
-          <div className="relative flex items-end justify-between">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="overflow-hidden rounded-2xl bg-ria p-7 text-paper">
+          <div className="flex items-end justify-between">
             <div>
-              <p className="text-7xl font-extrabold leading-none">{temp}°</p>
-              <p className="text-sm text-white/80 mt-2">{t("tiempo.temperatura")} · Donostia</p>
+              <p className="font-display text-7xl font-extrabold leading-none">{temp}°</p>
+              <p className="mt-2 text-sm text-paper/80">{t("tiempo.temperatura")} · Donostia</p>
             </div>
-            <div className="text-right space-y-2">
+            <div className="space-y-2 text-right">
               <p className="flex items-center justify-end gap-1.5 text-base font-semibold">
-                <IconWind className="w-4 h-4" /> {wind} km/h
+                <IconWind className="h-4 w-4" /> {wind} km/h
               </p>
               <p className="flex items-center justify-end gap-1.5 text-base font-semibold">
-                <IconDrop className="w-4 h-4" /> {precip} mm
+                <IconDrop className="h-4 w-4" /> {precip} mm
               </p>
             </div>
           </div>
+          <div className="mt-6 flex justify-end opacity-30"><IconSun className="h-16 w-16" /></div>
         </div>
 
-        <div className="card p-6 flex flex-col justify-center">
-          <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200 mb-5">Próximas horas</h3>
+        <div className="card flex flex-col justify-center p-6">
+          <h3 className="font-display mb-5 text-lg font-bold text-ink">Próximas horas</h3>
           <div className="flex items-end justify-between gap-2">
             {horas.map((h, i) => (
-              <div key={h} className="flex flex-col items-center gap-2 flex-1">
-                <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">{temps[i]}°</span>
-                <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg overflow-hidden flex items-end h-28">
+              <div key={h} className="flex flex-1 flex-col items-center gap-2">
+                <span className="text-[11px] font-bold text-ink/65">{temps[i]}°</span>
+                <div className="flex h-28 w-full items-end overflow-hidden rounded-t-lg bg-seafoam/40">
                   <div
-                    className="w-full bg-gradient-to-t from-orange-400 to-amber-400 rounded-t-lg"
+                    className="w-full rounded-t-lg bg-ria"
                     style={{ height: `${Math.max(15, (temps[i] / maxTemp) * 100)}%` }}
                   />
                 </div>
-                <span className="text-[10px] text-slate-400">{String(h).padStart(2, "0")}:00</span>
+                <span className="text-[10px] text-ink/45">{String(h).padStart(2, "0")}:00</span>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="card p-6">
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-wide">🌊 {t("tiempo.oleaje")}</p>
-          <p className="text-3xl font-extrabold text-slate-800 dark:text-white mt-1">{ola} m</p>
-          <p className="text-xs text-slate-400 mt-1">Periodo: {periodo} s · Open-Meteo Marine</p>
+          <p className="text-xs font-semibold text-ria">🌊 {t("tiempo.oleaje")}</p>
+          <p className="font-display mt-1 text-3xl font-extrabold text-ink">{ola} m</p>
+          <p className="mt-1 text-xs text-ink/45">Periodo: {periodo} s · Open-Meteo Marine</p>
         </div>
         <div className="card p-6 md:col-span-2">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wide">{t("tiempo.mareas")}</p>
-            <span className="text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">estimación</span>
+          <div className="mb-3 flex items-center justify-between">
+            <p className="text-xs font-semibold text-ria">{t("tiempo.mareas")}</p>
+            <span className="rounded-full bg-signal/15 px-2 py-0.5 text-[10px] font-bold text-ink">estimación</span>
           </div>
-          <div className="flex items-end justify-between gap-1 h-24">
+          <div className="flex h-24 items-end justify-between gap-1">
             {mareas.map((m) => (
-              <div key={m.hora} className="flex flex-col items-center gap-1 flex-1">
-                <div className="w-full bg-sky-100 dark:bg-sky-900 rounded-t-lg overflow-hidden flex items-end h-16">
+              <div key={m.hora} className="flex flex-1 flex-col items-center gap-1">
+                <div className="flex h-16 w-full items-end overflow-hidden rounded-t-lg bg-seafoam/40">
                   <div
-                    className="w-full bg-sky-500 rounded-t-lg"
+                    className="w-full rounded-t-lg bg-ria"
                     style={{ height: `${Math.max(10, Math.abs(m.nivel) / 3 * 100)}%` }}
                   />
                 </div>
-                <span className="text-[9px] text-slate-400">{m.hora.slice(0, 2)}h</span>
+                <span className="text-[9px] text-ink/45">{m.hora.slice(0, 2)}h</span>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      <p className="text-[11px] text-slate-400 text-center">Datos: Open-Meteo · Mareas: estimación armónica M2+S2</p>
+      <p className="text-center text-[11px] text-ink/45">Datos: Open-Meteo · Mareas: estimación armónica M2+S2</p>
     </div>
   );
 }

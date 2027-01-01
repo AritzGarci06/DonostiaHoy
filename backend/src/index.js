@@ -50,6 +50,7 @@ const LAT = 43.3183;
 const LON = -2.008;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPORTS_FILE = path.resolve(__dirname, "../data/correcciones.json");
+const WEATHER_FILE = path.resolve(__dirname, "../data/weather-cache.json");
 const sourceStatus = {};
 const reportAttempts = new Map();
 let lastAgendaRefreshAt = 0;
@@ -144,20 +145,31 @@ async function getEvents(fecha) {
 
 async function getWeather() {
   return cached("weather", 1800000, async () => {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=temperature_2m,precipitation,wind_speed_10m,weather_code&daily=sunrise,sunset&timezone=Europe/Madrid&forecast_days=3`;
-    const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
-    if (!r.ok) throw new Error(`Open-Meteo ${r.status}`);
-    const weather = await r.json();
-
-    let marine = null;
     try {
-      const mUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&hourly=wave_height,wave_period,wave_direction&timezone=Europe/Madrid&forecast_days=2`;
-      const mr = await fetch(mUrl, { signal: AbortSignal.timeout(10000) });
-      if (mr.ok) marine = await mr.json();
-    } catch (e) {}
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=temperature_2m,precipitation,wind_speed_10m,weather_code&daily=sunrise,sunset&timezone=Europe/Madrid&forecast_days=3`;
+      const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error(`Open-Meteo ${r.status}`);
+      const weather = await r.json();
 
-    const hoy = hoyDonostia();
-    return { weather, marine, mareas: estimarMareas(hoy) };
+      let marine = null;
+      try {
+        const mUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&hourly=wave_height,wave_period,wave_direction&timezone=Europe/Madrid&forecast_days=2`;
+        const mr = await fetch(mUrl, { signal: AbortSignal.timeout(10000) });
+        if (mr.ok) marine = await mr.json();
+      } catch (e) {}
+
+      const hoy = hoyDonostia();
+      const resultado = { weather, marine, mareas: estimarMareas(hoy) };
+      try { fs.writeFileSync(WEATHER_FILE, JSON.stringify(resultado)); } catch {}
+      return resultado;
+    } catch (err) {
+      try {
+        if (fs.existsSync(WEATHER_FILE)) {
+          return { ...JSON.parse(fs.readFileSync(WEATHER_FILE, "utf8")), stale: true };
+        }
+      } catch {}
+      throw err;
+    }
   });
 }
 
