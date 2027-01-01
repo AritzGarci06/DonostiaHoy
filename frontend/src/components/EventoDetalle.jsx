@@ -4,9 +4,10 @@ import { IconPin, IconClock, IconTicket, IconStar, IconArrow } from "./icons.jsx
 import { esFavorito, toggleFavorito } from "../lib/favoritos.js";
 import { descargarICS, compartirEvento } from "../lib/calendar.js";
 import { API_BASE_URL } from "../lib/useApi.js";
+import { eventoEnIdioma } from "../lib/i18nEventos.js";
 
 export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [fav, setFav] = useState(esFavorito(evento.id));
   const [mensaje, setMensaje] = useState("");
   const [reportOpen, setReportOpen] = useState(false);
@@ -37,9 +38,11 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
 
   if (!evento) return null;
 
+  const ev = eventoEnIdioma(evento, i18n.language);
+
   const manejarFavorito = () => {
-    toggleFavorito(evento.id);
-    setFav(esFavorito(evento.id));
+    toggleFavorito(ev.id);
+    setFav(esFavorito(ev.id));
   };
 
   const manejarCompartir = async () => {
@@ -58,8 +61,8 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          eventId: evento.id,
-          title: evento.titulo,
+          eventId: ev.id,
+          title: ev.titulo,
           message: reportMessage,
           email: reportEmail,
         }),
@@ -77,15 +80,15 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
     }
   };
 
-  const updatedLabel = evento.actualizado
-    ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(evento.actualizado))
+  const updatedLabel = ev.actualizado
+    ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(ev.actualizado))
     : null;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={evento.titulo}
+      aria-label={ev.titulo}
       className="fixed inset-0 z-50 bg-[#0B1720]/60 flex items-end sm:items-center justify-center p-0 sm:p-6"
       onClick={onClose}
     >
@@ -96,8 +99,8 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
         <div className="mb-6 h-1.5 w-12 rounded-full bg-ink/15 sm:hidden mx-auto" />
         <div className="flex items-start justify-between gap-4">
           <div>
-            <span className="inline-flex rounded-full bg-seafoam px-2.5 py-1 text-xs font-semibold text-ria">{evento.tipo}</span>
-            <h3 className="font-display mt-3 text-3xl font-extrabold leading-[1.1] text-ink">{evento.titulo}</h3>
+            <span className="inline-flex rounded-full bg-seafoam px-2.5 py-1 text-xs font-semibold text-ria">{ev.tipo}</span>
+            <h3 className="font-display mt-3 text-3xl font-extrabold leading-[1.1] text-ink">{ev.titulo}</h3>
           </div>
           <button
             ref={closeRef}
@@ -113,40 +116,40 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
           <div className="flex items-center gap-3 text-sm text-ink/80">
             <IconPin className="w-5 h-5 text-ria shrink-0" />
             <span>
-              {evento.lugar}
-              {evento.recinto && evento.recinto.toLocaleLowerCase() !== evento.lugar?.toLocaleLowerCase() && (
-                <span className="text-ink/45"> · {evento.recinto}</span>
+              {ev.lugar}
+              {ev.recinto && ev.recinto.toLocaleLowerCase() !== ev.lugar?.toLocaleLowerCase() && (
+                <span className="text-ink/45"> · {ev.recinto}</span>
               )}
             </span>
           </div>
           <div className="flex items-center gap-3 text-sm text-ink/80">
-            <IconClock className="w-5 h-5 text-ria shrink-0" /> {evento.fecha} · {evento.hora}
+            <IconClock className="w-5 h-5 text-ria shrink-0" /> {ev.fecha} · {ev.hora}
           </div>
           <div className="flex items-center gap-3 text-sm text-ink/80">
             <IconTicket className="w-5 h-5 text-ria shrink-0" />
-            <span className={evento.gratis ? "font-bold text-signal" : "font-semibold text-ink"}>
-              {evento.gratis ? t("common.gratis") : evento.precio}
+            <span className={ev.gratis ? "font-bold text-signal" : "font-semibold text-ink"}>
+              {ev.gratis ? t("common.gratis") : ev.precio}
             </span>
           </div>
           <p className="text-xs text-ink/45">
-            {t("detalle.fuente")}: {(evento.fuentes || [evento.fuente]).filter(Boolean).join(", ")}{evento.euskaraz ? " · Euskaraz" : ""}
+            {t("detalle.fuente")}: {(ev.fuentes || [ev.fuente]).filter(Boolean).join(", ")}{ev.euskaraz ? " · Euskaraz" : ""}
           </p>
           {updatedLabel && <p className="text-[11px] text-ink/45">{t("detalle.actualizado")}: {updatedLabel}</p>}
-          {evento.coords?.fuente && (
+          {ev.coords?.fuente && (
             <p className="text-[11px] text-ink/45">
-              {evento.coords.precision === "building" ? t("detalle.recintoVerificado") : t("detalle.ubicacionCoincidente")}
-              {" · "}{evento.coords.fuente}
+              {ev.coords.precision === "building" ? t("detalle.recintoVerificado") : t("detalle.ubicacionCoincidente")}
+              {" · "}{ev.coords.fuente}
             </p>
           )}
         </div>
 
-        {evento.descripcion && (
-          <p className="mt-5 whitespace-pre-line text-sm leading-7 text-ink/75">{evento.descripcion}</p>
+        {ev.descripcion && (
+          <p className="mt-5 whitespace-pre-line text-sm leading-7 text-ink/75">{ev.descripcion}</p>
         )}
         <div className="mt-4 rounded-xl border border-ink/10 px-4 py-3">
           <p className="text-xs font-semibold text-ria">{t("detalle.accesibilidad")}</p>
           <p className="mt-1 text-xs text-ink/65">
-            {evento.accesibilidad || t("detalle.accesibilidadConsultar")}
+            {ev.accesibilidad || t("detalle.accesibilidadConsultar")}
           </p>
         </div>
 
@@ -183,9 +186,9 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
           >
             {isPlanned ? t("detalle.quitarPlan") : t("detalle.anadirPlan")}
           </button>
-          {evento.coords?.lat && evento.coords?.lon && (
+          {ev.coords?.lat && ev.coords?.lon && (
             <a
-              href={`https://www.google.com/maps/dir/?api=1&destination=${evento.coords.lat},${evento.coords.lon}`}
+              href={`https://www.google.com/maps/dir/?api=1&destination=${ev.coords.lat},${ev.coords.lon}`}
               target="_blank"
               rel="noreferrer"
               className="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-ink/10 py-3 text-xs font-bold text-ink/80 transition hover:border-ria hover:text-ria sm:text-sm"
@@ -242,14 +245,14 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
           )}
         </div>
 
-        {evento.enlace && (
+        {ev.enlace && (
           <a
-            href={evento.enlace}
+            href={ev.enlace}
             target="_blank"
             rel="noreferrer"
             className="mt-5 block text-center text-sm font-semibold text-ria hover:underline"
           >
-            {t("detalle.verFicha", { fuente: evento.fuente })}
+            {t("detalle.verFicha", { fuente: ev.fuente })}
           </a>
         )}
       </div>

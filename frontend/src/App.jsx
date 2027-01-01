@@ -10,6 +10,7 @@ import Ajustes from "./components/Ajustes.jsx";
 import Noticias from "./components/Noticias.jsx";
 import NoticiasPage from "./components/NoticiasPage.jsx";
 import EventoDetalle from "./components/EventoDetalle.jsx";
+import { eventoEnIdioma } from "./lib/i18nEventos.js";
 import { IconSun, IconCalendar, IconPin, IconStar, IconSettings, IconSparkles } from "./components/icons.jsx";
 import { getFavoritos } from "./lib/favoritos.js";
 import { getPlan, togglePlan } from "./lib/plan.js";
@@ -364,7 +365,7 @@ export default function App() {
 
       {eventoDetalle && (
         <EventoDetalle
-          evento={eventoDetalle}
+          evento={eventoEnIdioma(eventoDetalle, i18n.language)}
           onClose={() => setEventoDetalle(null)}
           onTogglePlan={manejarPlan}
           isPlanned={getPlan(fechaSeleccionada || eventoDetalle.fecha || eventoDetalle.fechas?.[0] || hoyISO()).includes(eventoDetalle.id)}

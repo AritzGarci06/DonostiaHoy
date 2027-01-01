@@ -5,6 +5,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useFetch } from "../lib/useApi.js";
 import GoogleMapView from "./GoogleMapView.jsx";
+import { eventoEnIdioma } from "../lib/i18nEventos.js";
 
 function iconoEvento(evento) {
   const color = evento.esReal ? "#B91C1C" : evento.gratis ? "#F26430" : "#0E6F66";
@@ -30,20 +31,20 @@ function AjustarVista({ eventos }) {
 }
 
 export default function Mapa({ fecha, setFecha, onOpenEvento, dark }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data, error, loading, recargar } = useFetch("/events");
   const [googleAvailable, setGoogleAvailable] = useState(Boolean(import.meta.env.VITE_GOOGLE_MAPS_API_KEY));
   const handleGoogleError = useCallback(() => setGoogleAvailable(false), []);
   const googleKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
   const eventos = useMemo(() => {
-    const todos = data?.eventos || [];
+    const todos = (data?.eventos || []).map((e) => eventoEnIdioma(e, i18n.language));
     const conCoords = todos.filter((e) => e.coords?.lat && e.coords?.lon);
     if (!fecha) return conCoords;
     return conCoords.filter((e) =>
       e.fecha === fecha || (e.fechas?.length > 1 && fecha >= e.fechas[0] && fecha <= e.fechas[e.fechas.length - 1])
     );
-  }, [data, fecha]);
+  }, [data, fecha, i18n.language]);
   const sinCoords = useMemo(() => {
     let todos = data?.eventos || [];
     if (fecha) {

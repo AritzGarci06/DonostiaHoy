@@ -1,13 +1,14 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import EventoCard from "./EventoCard.jsx";
 import { API_BASE_URL, useFetch } from "../lib/useApi.js";
 import { distanciaKm } from "../lib/geo.js";
+import { eventoEnIdioma } from "../lib/i18nEventos.js";
 
 const PRECIO = ["todos", "gratis", "dePago"];
 
 export default function Eventos({ fecha, setFecha, onOpenEvento }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data, error, loading, recargar, offline } = useFetch("/events");
   const [tipo, setTipo] = useState("todos");
   const [lugar, setLugar] = useState("todos");
@@ -21,9 +22,23 @@ export default function Eventos({ fecha, setFecha, onOpenEvento }) {
   const [refreshing, setRefreshing] = useState(false);
   const [refreshMessage, setRefreshMessage] = useState("");
 
-  const todos = data?.eventos || [];
-  const tipos = data?.tipos || [];
-  const lugares = data?.lugares || [];
+  const todos = useMemo(
+    () => (data?.eventos || []).map((e) => eventoEnIdioma(e, i18n.language)),
+    [data, i18n.language],
+  );
+  const tipos = useMemo(
+    () => [...new Set(todos.map((e) => e.tipo).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    [todos],
+  );
+  const lugares = useMemo(
+    () => [...new Set(todos.map((e) => e.lugar).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    [todos],
+  );
+
+  useEffect(() => {
+    setTipo("todos");
+    setLugar("todos");
+  }, [i18n.language]);
   const fuentesActivas = Object.entries(data?.sources || {}).filter(([, source]) => source.ok).map(([name]) => name);
   const actualizado = data?.updatedAt
     ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(data.updatedAt))
@@ -36,7 +51,7 @@ export default function Eventos({ fecha, setFecha, onOpenEvento }) {
     if (lugar !== "todos" && e.lugar !== lugar) return false;
     if (precio === "gratis" && !e.gratis) return false;
     if (precio === "dePago" && e.gratis) return false;
-    if (soloInfantiles && normalizar(e.tipo) !== "infantil") return false;
+    if (soloInfantiles && normalizar(e.tipoBase || e.tipo) !== "infantil") return false;
     if (ubicacion) {
       const km = distanciaKm(ubicacion, e.coords);
       if (km == null || km > radioKm) return false;

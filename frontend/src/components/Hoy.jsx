@@ -5,6 +5,7 @@ import EventoCard from "./EventoCard.jsx";
 import Noticias from "./Noticias.jsx";
 import { useFetch, hoyISO, sumarDias } from "../lib/useApi.js";
 import { rutaGoogleMaps } from "../lib/geo.js";
+import { eventoEnIdioma } from "../lib/i18nEventos.js";
 
 export default function Hoy({
   fecha, setFecha, onOpenEvento, onNavigate, preferences, planIds = [], onTogglePlan,
@@ -50,11 +51,11 @@ export default function Hoy({
   const temp = fmt(climaEfectivo?.weather?.hourly?.temperature_2m?.[now] ?? "—");
   const wind = fmt(climaEfectivo?.weather?.hourly?.wind_speed_10m?.[now] ?? "—");
   const ola = fmt(climaEfectivo?.marine?.hourly?.wave_height?.[now] ?? "—");
-  const eventos = evData?.eventos || [];
+  const eventos = (evData?.eventos || []).map((e) => eventoEnIdioma(e, i18n.language));
   const gratuitos = eventos.filter((e) => e.gratis).length;
   const intereses = preferences?.categorias || [];
   const recomendados = (intereses.length
-    ? eventos.filter((evento) => intereses.includes(evento.tipo))
+    ? eventos.filter((evento) => intereses.includes(evento.tipoBase || evento.tipo))
     : eventos.filter((evento) => evento.gratis)
   ).slice(0, 2);
   const planDelDia = eventos

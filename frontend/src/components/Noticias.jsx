@@ -32,6 +32,7 @@ export default function Noticias({ showAll = false }) {
   if (error || !data?.noticias?.length) return null;
 
   const noticias = showAll ? data.noticias : data.noticias.slice(0, 2);
+  const idioma = String(i18n.language || "es").split("-")[0];
   const formatearFecha = (iso) => {
     try {
       return new Intl.DateTimeFormat(i18n.language || "es", {
@@ -44,6 +45,7 @@ export default function Noticias({ showAll = false }) {
 
   return (
     <>
+      {idioma !== "es" && <p className="mb-3 text-xs text-ink/55">{t("noticias.idiomaOriginal")}</p>}
       <div className="divide-y divide-ink/10 border-y border-ink/10">
         {noticias.map((noticia, index) => (
           <button

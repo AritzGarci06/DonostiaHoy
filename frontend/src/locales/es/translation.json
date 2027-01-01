@@ -1,5 +1,11 @@
 {
-  "app": { "name": "DonostiaHoy", "tagline": "Qué hay hoy en Donostia", "actualizacionDisponible": "Hay una nueva versión disponible.", "actualizarAhora": "Actualizar ahora", "saltarContenido": "Saltar al contenido" },
+  "app": {
+    "name": "DonostiaHoy",
+    "tagline": "Qué hay hoy en Donostia",
+    "actualizacionDisponible": "Hay una nueva versión disponible.",
+    "actualizarAhora": "Actualizar ahora",
+    "saltarContenido": "Saltar al contenido"
+  },
   "nav": {
     "hoy": "Hoy",
     "eventos": "Eventos",
@@ -12,17 +18,13 @@
   },
   "hoy": {
     "title": "Hoy en Donostia",
-    "subtitle": "Tu resumen del día",
-    "eventosHoy": "Eventos de hoy",
     "eventosDia": "Eventos del día",
     "tiempo": "Tiempo",
-    "surf": "Surf",
     "verTodos": "Ver agenda",
     "hoy": "Hoy",
     "manana": "Mañana",
     "pasado": "Pasado",
     "heroTexto": "Cultura, música y buenos planes. Descubre qué se mueve hoy junto al Cantábrico.",
-    "donostiaHoy": "Ahora mismo en Donostia",
     "reintentarTiempo": "No se pudo cargar el tiempo. Reintentar",
     "seleccionaFecha": "Elige un día",
     "planesCerca": "Tu ciudad, a tu ritmo",
@@ -58,7 +60,6 @@
     "title": "Eventos",
     "subtitulo": "Descubre la ciudad",
     "totalAgenda": "{{count}} eventos en la agenda",
-    "filtros": "Filtros",
     "gratis": "Gratis",
     "dePago": "De pago",
     "todos": "Todos",
@@ -142,7 +143,6 @@
     "privacidad": "Tus favoritos se quedan contigo",
     "privacidadAyuda": "La lista de favoritos se guarda en este dispositivo. No necesitas crear una cuenta para conservar tus planes.",
     "cuenta": "Cuenta",
-    "premium": "Hazte Premium",
     "cerrarSesion": "Cerrar sesión",
     "intereses": "Tus intereses",
     "interesesAyuda": "Elige categorías para destacar recomendaciones que encajen contigo.",
@@ -158,30 +158,24 @@
     "cuentaSincronizada": "Favoritos y preferencias sincronizados.",
     "privacidadCuenta": "Tu cuenta sincroniza favoritos y preferencias privadas mediante una conexión protegida. Puedes cerrar sesión y seguir usando los datos que ya están en este dispositivo.",
     "actualizacion": "Actualización de la app",
-"actualizacionAyuda": "Comprueba manualmente si hay una nueva versión disponible.",
-"comprobarActualizacion": "Comprobar actualizaciones",
-"comprobandoActualizacion": "Comprobando…",
-"actualizacionNoDisponible": "No se pudo comprobar. Inténtalo de nuevo."
-  },
-  "premium": {
-    "title": "Hazte Premium",
-    "precio": "2.99€/mes",
-    "precioAnual": "19.99€/año",
-    "beneficios": "Sin anuncios, favoritos ilimitados, alertas personalizadas"
+    "actualizacionAyuda": "Comprueba manualmente si hay una nueva versión disponible.",
+    "comprobarActualizacion": "Comprobar actualizaciones",
+    "comprobandoActualizacion": "Comprobando…",
+    "actualizacionNoDisponible": "No se pudo comprobar. Inténtalo de nuevo."
   },
   "noticias": {
-  "title": "Noticias de Gipuzkoa",
-  "subtitulo": "Actualidad",
-  "leerMas": "Leer más",
-  "descripcion": "Las últimas noticias de Gipuzkoa y Donostia/San Sebastián.",
-  "abrirFuente": "Abrir en El Diario Vasco",
-  "compartir": "Compartir noticia",
-  "compartido": "Noticia compartida",
-  "cerrar": "Cerrar noticia",
-  "fuente": "El Diario Vasco"
-},
+    "title": "Noticias de Gipuzkoa",
+    "subtitulo": "Actualidad",
+    "leerMas": "Leer más",
+    "descripcion": "Las últimas noticias de Gipuzkoa y Donostia/San Sebastián.",
+    "abrirFuente": "Abrir en El Diario Vasco",
+    "compartir": "Compartir noticia",
+    "compartido": "Noticia compartida",
+    "cerrar": "Cerrar noticia",
+    "fuente": "El Diario Vasco",
+    "idiomaOriginal": "Las noticias se publican en el idioma original de la fuente (espa?ol)."
+  },
   "common": {
-    "cargando": "Cargando…",
     "error": "Error al cargar datos",
     "gratis": "Gratis",
     "modoSinConexion": "Sin conexión: mostramos la última agenda guardada en este dispositivo; puede estar desactualizada."

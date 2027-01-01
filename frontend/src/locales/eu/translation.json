@@ -1,5 +1,11 @@
 {
-  "app": { "name": "DonostiaHoy", "tagline": "Zer dago gaur Donostian", "actualizacionDisponible": "Bertsio berria eskuragarri dago.", "actualizarAhora": "Eguneratu orain", "saltarContenido": "Joan edukiara" },
+  "app": {
+    "name": "DonostiaHoy",
+    "tagline": "Zer dago gaur Donostian",
+    "actualizacionDisponible": "Bertsio berria eskuragarri dago.",
+    "actualizarAhora": "Eguneratu orain",
+    "saltarContenido": "Joan edukiara"
+  },
   "nav": {
     "hoy": "Gaur",
     "eventos": "Ekitaldiak",
@@ -12,17 +18,13 @@
   },
   "hoy": {
     "title": "Gaur Donostian",
-    "subtitle": "Zure egunaren laburpena",
-    "eventosHoy": "Gaurko ekitaldiak",
     "eventosDia": "Eguneko ekitaldiak",
     "tiempo": "Eguraldia",
-    "surf": "Surf",
     "verTodos": "Agenda ikusi",
     "hoy": "Gaur",
     "manana": "Bihar",
     "pasado": "Etzi",
     "heroTexto": "Kultura, musika eta plan onak. Ezagutu gaur Kantauri itsasoaren ondoko hirian zer dagoen.",
-    "donostiaHoy": "Une honetan Donostian",
     "reintentarTiempo": "Ezin izan da eguraldia kargatu. Saiatu berriro",
     "seleccionaFecha": "Aukeratu egun bat",
     "planesCerca": "Zure hiria, zure erritmoan",
@@ -58,7 +60,6 @@
     "title": "Ekitaldiak",
     "subtitulo": "Ezagutu hiria",
     "totalAgenda": "{{count}} ekitaldi agendan",
-    "filtros": "Iragazkiak",
     "gratis": "Doan",
     "dePago": "Ordainpekoa",
     "todos": "Dena",
@@ -142,7 +143,6 @@
     "privacidad": "Gogokoak zure gailuan geratzen dira",
     "privacidadAyuda": "Gogokoen zerrenda gailu honetan gordetzen da. Ez duzu konturik sortu behar zure planak gordetzeko.",
     "cuenta": "Kontua",
-    "premium": "Egin Premium",
     "cerrarSesion": "Saioa itxi",
     "intereses": "Zure interesak",
     "interesesAyuda": "Aukeratu zure gustuko kategoriak gomendioetan nabarmentzeko.",
@@ -158,30 +158,24 @@
     "cuentaSincronizada": "Gogokoak eta lehentasunak sinkronizatuta.",
     "privacidadCuenta": "Zure kontuak gogokoak eta lehentasun pribatuak konexio seguru baten bidez sinkronizatzen ditu. Saioa itxi eta gailu honetako datuak erabiltzen jarrai dezakezu.",
     "actualizacion": "Aplikazioaren eguneratzea",
-"actualizacionAyuda": "Egiaztatu eskuz bertsio berri bat eskuragarri dagoen.",
-"comprobarActualizacion": "Eguneratzeak egiaztatu",
-"comprobandoActualizacion": "Egiaztatzen…",
-"actualizacionNoDisponible": "Ezin izan da egiaztatu. Saiatu berriro."
-  },
-  "premium": {
-    "title": "Egin Premium",
-    "precio": "2.99€/hil",
-    "precioAnual": "19.99€/urte",
-    "beneficios": "Iragarkirik gabe, gogoko mugagabeak, jakinarazpen pertsonalizatuak"
+    "actualizacionAyuda": "Egiaztatu eskuz bertsio berri bat eskuragarri dagoen.",
+    "comprobarActualizacion": "Eguneratzeak egiaztatu",
+    "comprobandoActualizacion": "Egiaztatzen…",
+    "actualizacionNoDisponible": "Ezin izan da egiaztatu. Saiatu berriro."
   },
   "noticias": {
-  "title": "Gipuzkoako albisteak",
-  "subtitulo": "Aktualitatea",
-  "leerMas": "Irakurri gehiago",
-  "descripcion": "Gipuzkoa eta Donostia/San Sebastiángo azken albisteak.",
-  "abrirFuente": "Ireki El Diario Vasco-n",
-  "compartir": "Partekatu albistea",
-  "compartido": "Albistea partekatuta",
-  "cerrar": "Itxi albistea",
-  "fuente": "El Diario Vasco"
-},
+    "title": "Gipuzkoako albisteak",
+    "subtitulo": "Aktualitatea",
+    "leerMas": "Irakurri gehiago",
+    "descripcion": "Gipuzkoa eta Donostia/San Sebastiángo azken albisteak.",
+    "abrirFuente": "Ireki El Diario Vasco-n",
+    "compartir": "Partekatu albistea",
+    "compartido": "Albistea partekatuta",
+    "cerrar": "Itxi albistea",
+    "fuente": "El Diario Vasco",
+    "idiomaOriginal": "Berriak iturriaren jatorrizko hizkuntzan argitaratzen dira (gaztelaniaz)."
+  },
   "common": {
-    "cargando": "Kargatzen…",
     "error": "Errorea datuak kargatzean",
     "gratis": "Doan",
     "modoSinConexion": "Konexiorik gabe: gailu honetan gordetako azken agenda erakusten dugu; zaharkituta egon daiteke."

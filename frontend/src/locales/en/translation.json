@@ -1,5 +1,11 @@
 {
-  "app": { "name": "DonostiaHoy", "tagline": "What's on today in Donostia", "actualizacionDisponible": "A new version is available.", "actualizarAhora": "Update now", "saltarContenido": "Skip to content" },
+  "app": {
+    "name": "DonostiaHoy",
+    "tagline": "What's on today in Donostia",
+    "actualizacionDisponible": "A new version is available.",
+    "actualizarAhora": "Update now",
+    "saltarContenido": "Skip to content"
+  },
   "nav": {
     "hoy": "Today",
     "eventos": "Events",
@@ -12,17 +18,13 @@
   },
   "hoy": {
     "title": "Today in Donostia",
-    "subtitle": "Your daily summary",
-    "eventosHoy": "Today's events",
     "eventosDia": "Events for the day",
     "tiempo": "Weather",
-    "surf": "Surf",
     "verTodos": "Browse events",
     "hoy": "Today",
     "manana": "Tomorrow",
     "pasado": "Later",
     "heroTexto": "Culture, music and good plans. Discover what’s happening today by the Bay of Biscay.",
-    "donostiaHoy": "Right now in Donostia",
     "reintentarTiempo": "Weather could not be loaded. Try again",
     "seleccionaFecha": "Choose a day",
     "planesCerca": "Your city, your pace",
@@ -58,7 +60,6 @@
     "title": "Events",
     "subtitulo": "Discover the city",
     "totalAgenda": "{{count}} events in the agenda",
-    "filtros": "Filters",
     "gratis": "Free",
     "dePago": "Paid",
     "todos": "All",
@@ -142,7 +143,6 @@
     "privacidad": "Your favorites stay with you",
     "privacidadAyuda": "Your favorites are stored on this device. No account is needed to keep your plans.",
     "cuenta": "Account",
-    "premium": "Go Premium",
     "cerrarSesion": "Sign out",
     "intereses": "Your interests",
     "interesesAyuda": "Choose categories to highlight recommendations that match your interests.",
@@ -158,30 +158,24 @@
     "cuentaSincronizada": "Favorites and preferences synced.",
     "privacidadCuenta": "Your account syncs private favorites and preferences over a secure connection. You can sign out and continue using the data already stored on this device.",
     "actualizacion": "App update",
-"actualizacionAyuda": "Manually check whether a new version is available.",
-"comprobarActualizacion": "Check for updates",
-"comprobandoActualizacion": "Checking…",
-"actualizacionNoDisponible": "Couldn't check. Try again."
-  },
-  "premium": {
-    "title": "Go Premium",
-    "precio": "2.99€/month",
-    "precioAnual": "19.99€/year",
-    "beneficios": "No ads, unlimited favorites, personalized alerts"
+    "actualizacionAyuda": "Manually check whether a new version is available.",
+    "comprobarActualizacion": "Check for updates",
+    "comprobandoActualizacion": "Checking…",
+    "actualizacionNoDisponible": "Couldn't check. Try again."
   },
   "noticias": {
-  "title": "News from Gipuzkoa",
-  "subtitulo": "Latest",
-  "leerMas": "Read more",
-  "descripcion": "Latest news from Gipuzkoa and Donostia/San Sebastián.",
-  "abrirFuente": "Open in El Diario Vasco",
-  "compartir": "Share news",
-  "compartido": "News shared",
-  "cerrar": "Close news",
-  "fuente": "El Diario Vasco"
-},
+    "title": "News from Gipuzkoa",
+    "subtitulo": "Latest",
+    "leerMas": "Read more",
+    "descripcion": "Latest news from Gipuzkoa and Donostia/San Sebastián.",
+    "abrirFuente": "Open in El Diario Vasco",
+    "compartir": "Share news",
+    "compartido": "News shared",
+    "cerrar": "Close news",
+    "fuente": "El Diario Vasco",
+    "idiomaOriginal": "News is published in the source's original language (Spanish)."
+  },
   "common": {
-    "cargando": "Loading…",
     "error": "Error loading data",
     "gratis": "Free",
     "modoSinConexion": "Offline: showing the last agenda saved on this device; it may be out of date."

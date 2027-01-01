@@ -2,9 +2,10 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconPin, IconClock, IconStar } from "./icons.jsx";
 import { esFavorito, toggleFavorito } from "../lib/favoritos.js";
+import { eventoEnIdioma } from "../lib/i18nEventos.js";
 
 function fechaBloque(evento, idioma) {
-  const iso = evento.fecha || evento.fechas?.[0];
+  const iso = ev.fecha || ev.fechas?.[0];
   if (!iso) return null;
   const fecha = new Date(`${iso}T12:00:00`);
   if (Number.isNaN(fecha.getTime())) return null;
@@ -19,23 +20,24 @@ function fechaBloque(evento, idioma) {
 
 export default function EventoCard({ evento, onOpen, distanceKm }) {
   const { t, i18n } = useTranslation();
-  const [fav, setFav] = useState(() => esFavorito(evento.id));
+  const ev = eventoEnIdioma(evento, i18n.language);
+  const [fav, setFav] = useState(() => esFavorito(ev.id));
   const fecha = fechaBloque(evento, i18n.language);
 
   useEffect(() => {
-    const actualizar = () => setFav(esFavorito(evento.id));
+    const actualizar = () => setFav(esFavorito(ev.id));
     window.addEventListener("donostiahoy:favoritos", actualizar);
     return () => window.removeEventListener("donostiahoy:favoritos", actualizar);
-  }, [evento.id]);
+  }, [ev.id]);
 
   return (
     <article className="card group flex items-start gap-3 p-4 sm:gap-4 sm:p-5">
       <div
-        onClick={() => onOpen(evento)}
+        onClick={() => onOpen(ev)}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            onOpen(evento);
+            onOpen(ev);
           }
         }}
         role="button"
@@ -51,17 +53,17 @@ export default function EventoCard({ evento, onOpen, distanceKm }) {
 
         <div className="min-w-0 flex-1">
           <p className="font-display line-clamp-2 pr-1 text-base font-bold leading-snug text-ink group-hover:text-ria sm:text-lg">
-            {evento.titulo}
+            {ev.titulo}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink/65">
             <span className="flex items-center gap-1">
               <IconPin className="h-3 w-3 shrink-0 text-ria" />
-              {evento.lugar}
-              {evento.recinto && evento.recinto.toLocaleLowerCase() !== evento.lugar?.toLocaleLowerCase() && (
-                <span className="text-ink/45">· {evento.recinto}</span>
+              {ev.lugar}
+              {ev.recinto && ev.recinto.toLocaleLowerCase() !== ev.lugar?.toLocaleLowerCase() && (
+                <span className="text-ink/45">· {ev.recinto}</span>
               )}
             </span>
-            <span className="flex items-center gap-1"><IconClock className="h-3 w-3 shrink-0 text-ria" />{evento.hora}</span>
+            <span className="flex items-center gap-1"><IconClock className="h-3 w-3 shrink-0 text-ria" />{ev.hora}</span>
             {Number.isFinite(distanceKm) && (
               <span className="rounded-full bg-seafoam px-2 py-0.5 text-[10px] font-bold text-ria">
                 {distanceKm < 1 ? `${Math.round(distanceKm * 1000)} m` : `${distanceKm.toFixed(1)} km`}
@@ -69,23 +71,23 @@ export default function EventoCard({ evento, onOpen, distanceKm }) {
             )}
           </div>
           <div className="mt-2 flex items-center gap-2">
-            <span className="rounded-full bg-seafoam/60 px-2 py-0.5 text-[11px] text-ink/70">{evento.tipo}</span>
-            <span className="text-[11px] text-ink/45">{evento.fuente}</span>
-            {evento.euskaraz && <span className="rounded-full bg-ria px-1.5 py-0.5 text-[10px] font-bold text-paper">EU</span>}
+            <span className="rounded-full bg-seafoam/60 px-2 py-0.5 text-[11px] text-ink/70">{ev.tipo}</span>
+            <span className="text-[11px] text-ink/45">{ev.fuente}</span>
+            {ev.euskaraz && <span className="rounded-full bg-ria px-1.5 py-0.5 text-[10px] font-bold text-paper">EU</span>}
           </div>
         </div>
       </div>
 
       <div className="flex shrink-0 flex-col items-end gap-2">
         <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold sm:text-[11px] ${
-          evento.gratis
+          ev.gratis
             ? "bg-signal text-ink"
             : "border border-ink/10 text-ink/70"
         }`}>
-          {evento.gratis ? t("common.gratis") : evento.precio}
+          {ev.gratis ? t("common.gratis") : ev.precio}
         </span>
         <button
-          onClick={() => { const ids = toggleFavorito(evento.id); setFav(ids.includes(evento.id)); }}
+          onClick={() => { const ids = toggleFavorito(ev.id); setFav(ids.includes(ev.id)); }}
           aria-label={fav ? t("eventos.quitarFavorito") : t("eventos.guardarFavorito")}
           aria-pressed={fav}
           className={`rounded-xl p-2 transition-colors ${fav ? "bg-seafoam text-ria" : "text-ink/30 hover:text-ria"}`}

@@ -5,9 +5,10 @@ import { IconStar, IconCalendar } from "./icons.jsx";
 import { getFavoritos } from "../lib/favoritos.js";
 import { getPreviousFavoriteEvents, useFetch } from "../lib/useApi.js";
 import { descargarAgendaICS } from "../lib/calendar.js";
+import { eventoEnIdioma } from "../lib/i18nEventos.js";
 
 export default function Favoritos({ onOpenEvento, onNavigate }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [favs, setFavs] = useState(getFavoritos());
   const { data, offline } = useFetch("/events");
   const previouslySaved = getPreviousFavoriteEvents();
@@ -16,7 +17,9 @@ export default function Favoritos({ onOpenEvento, onNavigate }) {
     .filter(([name]) => name !== "Tabakalera")
     .every(([, source]) => source.ok));
   const noLongerListed = !offline && sourcesComplete
-    ? previouslySaved.filter((event) => favs.includes(event.id) && !stillPublished.has(event.id))
+    ? previouslySaved
+      .filter((event) => favs.includes(event.id) && !stillPublished.has(event.id))
+      .map((event) => eventoEnIdioma(event, i18n.language))
     : [];
 
   useEffect(() => {
@@ -25,7 +28,9 @@ export default function Favoritos({ onOpenEvento, onNavigate }) {
     return () => window.removeEventListener("donostiahoy:favoritos", actualizar);
   }, []);
 
-  const guardados = (data?.eventos || []).filter((e) => favs.includes(e.id));
+  const guardados = (data?.eventos || [])
+    .filter((e) => favs.includes(e.id))
+    .map((e) => eventoEnIdioma(e, i18n.language));
 
   return (
     <div className="max-w-5xl space-y-6">
