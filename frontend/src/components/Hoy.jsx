@@ -117,7 +117,7 @@ export default function Hoy({
             </p>
           </div>
         </div>
-        {wError && (
+        {wError && !climaEfectivo && (
           <div className="border-t border-paper/20 px-5 py-2 sm:px-9">
             <button onClick={recargarW} className="text-xs font-semibold underline underline-offset-2">
               {t("hoy.reintentarTiempo")}
