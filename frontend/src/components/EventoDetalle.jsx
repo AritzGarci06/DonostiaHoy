@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconPin, IconClock, IconTicket, IconStar, IconArrow } from "./icons.jsx";
 import { esFavorito, toggleFavorito } from "../lib/favoritos.js";
-import { descargarICS, compartirEvento } from "../lib/calendar.js";
+import { descargarICS, googleCalendarUrl, compartirEvento } from "../lib/calendar.js";
 import { API_BASE_URL } from "../lib/useApi.js";
 import { eventoEnIdioma } from "../lib/i18nEventos.js";
 
@@ -163,12 +163,31 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
             <IconStar className="w-4 h-4" fill={fav ? "currentColor" : "none"} />
             {fav ? t("detalle.guardado") : t("detalle.guardar")}
           </button>
-          <button
-            onClick={() => descargarICS(evento)}
-            className="flex items-center justify-center gap-2 rounded-xl bg-ria py-3 text-xs font-bold text-paper sm:text-sm"
-          >
-            {t("detalle.anadirCalendario")}
-          </button>
+          {googleCalendarUrl(ev) ? (
+            <a
+              href={googleCalendarUrl(ev)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 rounded-xl bg-ria py-3 text-xs font-bold text-paper sm:text-sm"
+            >
+              {t("detalle.calendarioGoogle")}
+            </a>
+          ) : (
+            <button
+              onClick={() => descargarICS(ev)}
+              className="flex items-center justify-center gap-2 rounded-xl bg-ria py-3 text-xs font-bold text-paper sm:text-sm"
+            >
+              {t("detalle.calendarioApple")}
+            </button>
+          )}
+          {googleCalendarUrl(ev) && (
+            <button
+              onClick={() => descargarICS(ev)}
+              className="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-ink/10 py-3 text-xs font-bold text-ink/80 transition hover:border-ria hover:text-ria sm:text-sm"
+            >
+              {t("detalle.calendarioApple")}
+            </button>
+          )}
           <button
             onClick={manejarCompartir}
             className="col-span-2 flex items-center justify-center gap-2 rounded-xl bg-ink py-3 text-xs font-bold text-paper sm:text-sm"
@@ -176,7 +195,7 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
             {t("detalle.compartir")} <IconArrow className="w-4 h-4" />
           </button>
           <button
-            onClick={() => onTogglePlan?.(evento)}
+            onClick={() => onTogglePlan?.(ev)}
             aria-pressed={Boolean(isPlanned)}
             className={`col-span-2 flex items-center justify-center gap-2 rounded-xl py-3 text-xs font-bold transition sm:text-sm ${
               isPlanned
