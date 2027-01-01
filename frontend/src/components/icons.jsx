@@ -16,14 +16,6 @@ export const IconCalendar = (p) => (
   </svg>
 );
 
-export const IconCloudSun = (p) => (
-  <svg viewBox="0 0 24 24" {...base} {...p}>
-    <path d="M12 2v2M4.93 4.93l1.41 1.41M2 10h2M20 10h2M17.66 4.93l-1.41 1.41" />
-    <circle cx="12" cy="10" r="3.5" />
-    <path d="M6 19a3.5 3.5 0 0 1 .5-6.96A5 5 0 0 1 16 13a3 3 0 0 1 .5 6H6Z" />
-  </svg>
-);
-
 export const IconStar = (p) => (
   <svg viewBox="0 0 24 24" {...base} {...p}>
     <path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 18l-5.8 3 1.1-6.5L2.6 9.8l6.5-.9L12 3Z" />
@@ -72,12 +64,6 @@ export const IconSparkles = (p) => (
 export const IconCheck = (p) => (
   <svg viewBox="0 0 24 24" {...base} {...p}>
     <path d="m5 13 4 4L19 7" />
-  </svg>
-);
-
-export const IconDrop = (p) => (
-  <svg viewBox="0 0 24 24" {...base} {...p}>
-    <path d="M12 2.7 6.7 8a7.5 7.5 0 1 0 10.6 0L12 2.7Z" />
   </svg>
 );
 

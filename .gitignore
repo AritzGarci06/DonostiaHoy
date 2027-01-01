@@ -5,6 +5,9 @@ backend/node_modules/
 
 # Build output
 frontend/dist/
+
+# Runtime data (subscriptions, VAPID keys, corrections, weather cache)
+/data/
 backend/data/correcciones.json
 backend/data/weather-cache.json
 

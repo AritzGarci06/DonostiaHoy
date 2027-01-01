@@ -21,7 +21,9 @@ function ensureVapid() {
   return keys;
 }
 
-const vapid = ensureVapid();
+const vapid = process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY
+  ? { publicKey: process.env.VAPID_PUBLIC_KEY, privateKey: process.env.VAPID_PRIVATE_KEY }
+  : ensureVapid();
 webpush.setVapidDetails("mailto:donostiahoy@example.com", vapid.publicKey, vapid.privateKey);
 
 export const publicKey = vapid.publicKey;
