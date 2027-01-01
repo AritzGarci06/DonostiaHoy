@@ -1,59 +1,62 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --paper: 242 243 238;    /* #F2F3EE */
+    --surface: 255 255 255;  /* #FFFFFF */
+    --ink: 16 36 46;         /* #10242E */
+    --ria: 14 111 102;       /* #0E6F66 */
+    --seafoam: 203 230 220;  /* #CBE6DC */
+    --signal: 242 100 48;    /* #F26430 */
+  }
+  html.dark {
+    --paper: 11 23 32;       /* #0B1720 */
+    --surface: 19 37 49;     /* #132531 */
+    --ink: 232 240 236;      /* #E8F0EC */
+    --ria: 84 199 180;       /* #54C7B4 */
+    --seafoam: 29 58 62;     /* #1D3A3E */
+    --signal: 255 136 89;    /* #FF8859 */
+  }
   html {
     scroll-behavior: smooth;
     color-scheme: light;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
   html.dark {
     color-scheme: dark;
   }
-  html {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
   body {
-    @apply bg-[#f5f6f3] text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+    @apply bg-paper text-ink;
     min-width: 320px;
   }
   button, a, input, select { -webkit-tap-highlight-color: transparent; }
   button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
-    outline: 3px solid rgb(249 115 22 / .45);
+    outline: 3px solid rgb(var(--ria) / .7);
     outline-offset: 2px;
   }
 }
 
 @layer utilities {
-  .glass {
-    @apply bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-white/60 dark:border-slate-800;
+  .font-display {
+    font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+    letter-spacing: -0.025em;
   }
   .card {
-    @apply bg-white dark:bg-slate-900 rounded-[1.4rem] border border-slate-200/70 dark:border-slate-800 shadow-[0_4px_20px_rgba(15,23,42,0.035)] hover:shadow-[0_12px_30px_rgba(15,23,42,0.07)] transition-all duration-200;
+    @apply rounded-2xl bg-surface border border-ink/10;
   }
 }
 
 .mobile-header {
-  background: rgb(255 255 255 / .88);
-  border-bottom: 1px solid rgb(226 232 240 / .8);
-  backdrop-filter: blur(20px);
-}
-.dark .mobile-header {
-  background: rgb(15 23 42 / .9);
-  border-color: rgb(30 41 59 / .9);
+  background: rgb(var(--paper) / .95);
+  border-bottom: 1px solid rgb(var(--ink) / .12);
 }
 .mobile-nav {
-  background: rgb(255 255 255 / .93);
-  border-top: 1px solid rgb(226 232 240 / .85);
-  backdrop-filter: blur(20px);
+  background: rgb(var(--paper) / .97);
+  border-top: 1px solid rgb(var(--ink) / .12);
   padding-bottom: env(safe-area-inset-bottom);
-}
-.dark .mobile-nav {
-  background: rgb(15 23 42 / .94);
-  border-color: rgb(30 41 59 / .95);
 }
 
 @media (prefers-reduced-motion: reduce) {
