@@ -1,3 +1,4 @@
+import "./playwright.browsers.js";
 import { defineConfig } from "@playwright/test";
 
 export default defineConfig({

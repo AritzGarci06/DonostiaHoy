@@ -63,18 +63,24 @@ Tabakalera figura en el estado de fuentes, pero su web bloquea el acceso automat
 
 El APK es una WebView de Capacitor que abre la versión publicada en GitHub Pages. **Se actualiza sola**: al hacer `push` a `main`, el Service Worker detecta el nuevo bundle y muestra «Actualizar ahora»; no hace falta recompilar ni reinstalar el APK.
 
-Para generarlo en local hace falta **JDK 21**, **Android SDK (platform 36, build-tools 36)** y `ANDROID_HOME`:
+Todo lo necesario para compilarlo está dentro del proyecto, en `.toolchain/` (excluido de Git): `jdk-21/`, `android-sdk/` (platform 36, build-tools 36), `ms-playwright/` y `donostiahoy-release.keystore`. En PowerShell:
 
-```bash
+```powershell
+$root = (Get-Location).Path
+$env:JAVA_HOME = "$root\.toolchain\jdk-21\jdk-21.0.13.1+2"
+$env:ANDROID_HOME = "$root\.toolchain\android-sdk"
+$env:DH_KEYSTORE_PATH = "$root\.toolchain\donostiahoy-release.keystore"
+$env:DH_KEYSTORE_PASSWORD = "DonostiaHoy2027!"
+$env:DH_KEY_ALIAS = "donostiahoy"
+$env:DH_KEY_PASSWORD = "DonostiaHoy2027!"
 npm --prefix frontend install
 npm --prefix frontend run build
 npm --prefix frontend exec -- cap sync android
 cd frontend/android
-$env:DH_KEYSTORE_PATH="ruta/al/keystore"; $env:DH_KEYSTORE_PASSWORD="..."; $env:DH_KEY_ALIAS="donostiahoy"; $env:DH_KEY_PASSWORD="..."
-.\gradlew.bat assembleRelease
+.\gradlew.bat assembleRelease --no-daemon
 ```
 
-El APK firmado sale en `frontend/android/app/build/outputs/apk/release/app-release.apk`. Conserva el keystore y su contraseña: son necesarios para firmar futuras versiones con la misma identidad. Las notificaciones Web Push en la WebView requieren FCM (no configurado); los avisos del navegador/PWA sí funcionan.
+El APK firmado sale en `frontend/android/app/build/outputs/apk/release/app-release.apk` (y una copia en la raíz del proyecto, `DonostiaHoy.apk`). Conserva `.toolchain/donostiahoy-release.keystore` y su contraseña: son necesarios para firmar futuras versiones con la misma identidad. Para regenerar los iconos: `node frontend/tools/generar-iconos.mjs`. Las notificaciones Web Push en la WebView requieren FCM (no configurado); los avisos del navegador/PWA sí funcionan.
 
 ## Stack y privacidad
 

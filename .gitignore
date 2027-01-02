@@ -1,3 +1,6 @@
+# Toolchain local (JDK 21, Android SDK, Playwright Chromium, keystore)
+/.toolchain/
+
 # Dependencies
 node_modules/
 frontend/node_modules/
