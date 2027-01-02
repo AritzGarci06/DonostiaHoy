@@ -33,8 +33,9 @@
     min-width: 320px;
   }
   button, a { touch-action: manipulation; }
-button, a, input, select { -webkit-tap-highlight-color: transparent; }
-[role="dialog"] { overscroll-behavior: contain; }
+  button, a, input, select { -webkit-tap-highlight-color: transparent; }
+  [role="dialog"] { overscroll-behavior: contain; }
+  h1, h2, h3 { text-wrap: balance; }
   button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
     outline: 3px solid rgb(var(--ria) / .7);
     outline-offset: 2px;
@@ -48,7 +49,36 @@ button, a, input, select { -webkit-tap-highlight-color: transparent; }
   }
   .card {
     @apply rounded-2xl bg-surface border border-ink/10;
+    transition: border-color 180ms ease, background-color 180ms ease;
   }
+  .card-interactive:hover {
+    border-color: rgb(var(--ria) / .45);
+  }
+  .page-enter {
+    animation: pageEnter 280ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .sheet-enter {
+    animation: sheetEnter 240ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .fade-enter {
+    animation: fadeEnter 180ms ease-out both;
+  }
+  .press:active {
+    transform: scale(.985);
+  }
+}
+
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes sheetEnter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeEnter {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .mobile-header {

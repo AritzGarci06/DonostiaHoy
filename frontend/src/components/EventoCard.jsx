@@ -32,7 +32,7 @@ export default function EventoCard({ evento, onOpen, distanceKm }) {
   }, [ev.id]);
 
   return (
-    <article className="card group flex items-start gap-3 p-4 sm:gap-4 sm:p-5">
+    <article className="card card-interactive group flex items-start gap-3 p-4 sm:gap-4 sm:p-5">
       <div
         onClick={() => onOpen(ev)}
         onKeyDown={(e) => {

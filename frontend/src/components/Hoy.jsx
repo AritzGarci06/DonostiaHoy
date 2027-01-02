@@ -75,9 +75,14 @@ export default function Hoy({
 
   return (
     <div className="space-y-7 lg:space-y-9">
-      <section className="overflow-hidden rounded-2xl bg-ria text-paper">
-        <div className="px-6 pt-7 sm:px-9 sm:pt-9">
-          <p className="text-sm font-semibold text-paper/75">{fechaLarga}</p>
+      <section className="relative overflow-hidden rounded-2xl bg-ria text-paper">
+        <svg viewBox="0 0 600 160" aria-hidden="true" className="pointer-events-none absolute -right-8 bottom-16 hidden h-40 w-[420px] text-paper/15 sm:block">
+          <path d="M0 96 C90 52 160 128 250 92 S420 40 600 86" fill="none" stroke="currentColor" strokeWidth="2" />
+          <path d="M0 120 C100 78 170 150 270 114 S440 66 600 108" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M0 144 C110 104 185 172 290 136 S460 92 600 130" fill="none" stroke="currentColor" strokeWidth="1" />
+        </svg>
+        <div className="relative px-6 pt-7 sm:px-9 sm:pt-9">
+          <p className="inline-flex items-center gap-2 border-b border-paper/30 pb-2 text-sm font-semibold text-paper/80">{fechaLarga}</p>
           <h2 className="mt-3 max-w-3xl font-display text-[2.75rem] font-extrabold leading-[1.02] sm:text-6xl">
             {t("hoy.title")}
           </h2>
@@ -100,7 +105,7 @@ export default function Hoy({
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-3 border-t border-paper/20">
+        <div className="relative mt-8 grid grid-cols-3 border-t border-paper/20">
           <div className="px-5 py-5 sm:px-9">
             <p className="text-xs font-semibold text-paper/70">{t("hoy.tiempo")}</p>
             <p className="mt-1 font-display text-3xl font-bold leading-none sm:text-4xl">

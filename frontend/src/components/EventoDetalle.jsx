@@ -93,7 +93,7 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl max-h-[90vh] overflow-auto overscroll-contain rounded-t-2xl bg-surface p-6 text-ink sm:rounded-2xl sm:p-8"
+        className="sheet-enter w-full max-w-xl max-h-[90vh] overflow-auto overscroll-contain rounded-t-2xl bg-surface p-6 text-ink sm:rounded-2xl sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-6 h-1.5 w-12 rounded-full bg-ink/15 sm:hidden mx-auto" />

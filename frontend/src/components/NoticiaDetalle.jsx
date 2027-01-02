@@ -55,7 +55,7 @@ export default function NoticiaDetalle({ noticia, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label={noticia.titulo}
-        className="overscroll-contain max-h-[92vh] w-full max-w-2xl overflow-auto rounded-t-2xl bg-surface p-5 text-ink sm:rounded-2xl sm:p-8"
+        className="sheet-enter overscroll-contain max-h-[92vh] w-full max-w-2xl overflow-auto rounded-t-2xl bg-surface p-5 text-ink sm:rounded-2xl sm:p-8"
         onClick={(evento) => evento.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">

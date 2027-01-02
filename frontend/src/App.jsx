@@ -407,7 +407,7 @@ export default function App() {
         </header>
 
         <main id="contenido" className="relative z-10 flex-1 w-full px-4 sm:px-6 lg:px-10 xl:px-14 pb-28 lg:pb-12 pt-6 lg:pt-8">
-          <div className="w-full max-w-[1280px] mx-auto">{renderTab()}</div>
+          <div key={tab} className="page-enter w-full max-w-[1280px] mx-auto">{renderTab()}</div>
         </main>
       </div>
 
