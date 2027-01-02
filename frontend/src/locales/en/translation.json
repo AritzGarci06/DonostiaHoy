@@ -208,6 +208,14 @@
     "cancelar": "Cancel",
     "reporteEnviado": "Thanks. We received your report to review this event.",
     "reportePendiente": "Offline: we saved your report and will send it when you're back online.",
-    "reporteError": "Couldn't send the report. Please try again later."
+    "reporteError": "Couldn't send the report. Please try again later.",
+    "accesibilidad_silla_ruedas": "Wheelchair accessible",
+    "accesibilidad_bano_adaptado": "Adapted restroom",
+    "accesibilidad_accesible": "Accessible",
+    "avisarAccesibilidad": "Report accessibility",
+    "reporteCategoria": "Report type",
+    "reporteCat_datos": "Event details",
+    "reporteCat_accesibilidad": "Accessibility",
+    "reporteAccesibilidadPlaceholder": "Tell us what you found about access to the venue..."
   }
 }

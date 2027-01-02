@@ -13,6 +13,7 @@ import {
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { detectarAccesibilidad } from "./accesibilidad.js";
 
 const DV_RSS_URL = "https://www.diariovasco.com/rss/2.0?section=gipuzkoa";
 
@@ -158,6 +159,7 @@ async function getAgenda() {
     const merged = combinarTraducciones(
       fusionarEventos(porIdioma.es).map((evento) => ({
         ...evento,
+        accesibilidadInfo: detectarAccesibilidad(evento.descripcion, evento.accesibilidad),
         actualizado: evento.actualizado || updatedAt,
       })),
       [...porIdioma.eu, ...porIdioma.en]
@@ -275,14 +277,18 @@ app.post("/api/reports", (req, res) => {
   const now = Date.now();
   const attempts = (reportAttempts.get(ip) || []).filter((ts) => now - ts < 60000);
   if (attempts.length >= 5) return res.status(429).json({ error: "Has enviado varios avisos. Prueba de nuevo en un minuto." });
-  const { eventId, title, message, email } = req.body || {};
+  const { eventId, title, message, email, categoria } = req.body || {};
   if (typeof eventId !== "string" || typeof title !== "string" || typeof message !== "string"
     || !eventId.trim() || !title.trim() || message.trim().length < 8 || message.length > 2000) {
     return res.status(400).json({ error: "Revisa los datos del aviso (el mensaje debe tener al menos 8 caracteres)." });
   }
+  if (categoria != null && !["datos", "accesibilidad"].includes(categoria)) {
+    return res.status(400).json({ error: "Categoría de aviso no válida." });
+  }
   attempts.push(now);
   reportAttempts.set(ip, attempts);
   const report = {
+    categoria: categoria === "accesibilidad" ? "accesibilidad" : "datos",
     eventId: eventId.trim().slice(0, 120),
     title: title.trim().slice(0, 300),
     message: message.trim(),

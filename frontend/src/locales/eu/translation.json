@@ -208,6 +208,14 @@
     "cancelar": "Utzi",
     "reporteEnviado": "Eskerrik asko. Ekitaldi hau berrikusteko oharra jaso dugu.",
     "reportePendiente": "Konexiorik gabe: zure oharra gorde dugu eta sarea itzultzean bidaliko dugu.",
-    "reporteError": "Ezin izan da oharra bidali. Saiatu berriro geroago."
+    "reporteError": "Ezin izan da oharra bidali. Saiatu berriro geroago.",
+    "accesibilidad_silla_ruedas": "Gurpil-aulkientzat eskuragarri",
+    "accesibilidad_bano_adaptado": "Komun egokitua",
+    "accesibilidad_accesible": "Eskuragarria",
+    "avisarAccesibilidad": "Irisgarritasunaz ohartarazi",
+    "reporteCategoria": "Ohar mota",
+    "reporteCat_datos": "Ekitaldiaren datuak",
+    "reporteCat_accesibilidad": "Irisgarritasuna",
+    "reporteAccesibilidadPlaceholder": "Kontatu iezaguzu aretora nola sartu zaren..."
   }
 }

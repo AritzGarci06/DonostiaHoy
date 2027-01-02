@@ -148,9 +148,31 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
         )}
         <div className="mt-4 rounded-xl border border-ink/10 px-4 py-3">
           <p className="text-xs font-semibold text-ria">{t("detalle.accesibilidad")}</p>
-          <p className="mt-1 text-xs text-ink/65">
-            {ev.accesibilidad || t("detalle.accesibilidadConsultar")}
-          </p>
+          {Array.isArray(ev.accesibilidadInfo) && ev.accesibilidadInfo.length > 0 ? (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {ev.accesibilidadInfo.map((clave) => (
+                <span key={clave} className="rounded-full bg-seafoam px-2.5 py-1 text-xs font-semibold text-ria">
+                  {t(`detalle.accesibilidad_${clave}`)}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-1 text-xs text-ink/65">
+              {ev.accesibilidad || t("detalle.accesibilidadConsultar")}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setReportCategoria("accesibilidad");
+              setReportOpen(true);
+              setReportStatus("");
+              setReportError("");
+            }}
+            className="mt-3 text-xs font-bold text-ria underline underline-offset-4"
+          >
+            {t("detalle.avisarAccesibilidad")}
+          </button>
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-3">
@@ -224,7 +246,7 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
           {!reportOpen ? (
             <button
               type="button"
-              onClick={() => { setReportOpen(true); setReportStatus(""); setReportError(""); }}
+              onClick={() => { setReportCategoria("datos"); setReportOpen(true); setReportStatus(""); setReportError(""); }}
               className="text-xs font-bold text-ink/55 underline underline-offset-4 hover:text-ria"
             >
               {t("detalle.reportar")}
@@ -232,6 +254,22 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
           ) : (
             <form onSubmit={enviarReporte} className="space-y-3">
               <p className="text-xs font-bold text-ink">{t("detalle.reportar")}</p>
+              <fieldset className="flex flex-wrap gap-2">
+                <legend className="sr-only">{t("detalle.reporteCategoria")}</legend>
+                {["datos", "accesibilidad"].map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={reportCategoria === cat}
+                    onClick={() => setReportCategoria(cat)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
+                      reportCategoria === cat ? "bg-ria text-paper" : "border border-ink/10 text-ink/65"
+                    }`}
+                  >
+                    {t(`detalle.reporteCat_${cat}`)}
+                  </button>
+                ))}
+              </fieldset>
               <label className="sr-only" htmlFor="event-correction">{t("detalle.descripcionError")}</label>
               <textarea
                 id="event-correction"
@@ -241,7 +279,7 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
                 rows={3}
                 value={reportMessage}
                 onChange={(event) => setReportMessage(event.target.value)}
-                placeholder={t("detalle.descripcionError")}
+                placeholder={reportCategoria === "accesibilidad" ? t("detalle.reporteAccesibilidadPlaceholder") : t("detalle.descripcionError")}
                 className="w-full resize-y rounded-xl border border-ink/10 bg-seafoam/30 p-3 text-xs text-ink outline-none focus:border-ria"
               />
               <label className="sr-only" htmlFor="report-email">{t("detalle.emailOpcional")}</label>

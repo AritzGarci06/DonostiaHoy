@@ -208,6 +208,14 @@
     "cancelar": "Cancelar",
     "reporteEnviado": "Gracias. Hemos recibido el aviso para revisar este evento.",
     "reportePendiente": "Sin conexión: guardamos tu aviso y lo enviaremos cuando vuelva la red.",
-    "reporteError": "No se pudo enviar el aviso. Inténtalo de nuevo más tarde."
+    "reporteError": "No se pudo enviar el aviso. Inténtalo de nuevo más tarde.",
+    "accesibilidad_silla_ruedas": "Accesible con silla de ruedas",
+    "accesibilidad_bano_adaptado": "Ba?o adaptado",
+    "accesibilidad_accesible": "Accesible",
+    "avisarAccesibilidad": "Avisar de accesibilidad",
+    "reporteCategoria": "Tipo de aviso",
+    "reporteCat_datos": "Datos del evento",
+    "reporteCat_accesibilidad": "Accesibilidad",
+    "reporteAccesibilidadPlaceholder": "Cu?ntanos qu? has encontrado sobre el acceso al recinto..."
   }
 }
