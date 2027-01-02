@@ -1,14 +1,14 @@
-import React, { useCallback, useState, useEffect } from "react";
+import React, { Suspense, lazy, useCallback, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import "./i18n";
 
 import Hoy from "./components/Hoy.jsx";
 import Eventos from "./components/Eventos.jsx";
-import Mapa from "./components/Mapa.jsx";
 import Favoritos from "./components/Favoritos.jsx";
 import Ajustes from "./components/Ajustes.jsx";
 import Noticias from "./components/Noticias.jsx";
-import NoticiasPage from "./components/NoticiasPage.jsx";
+const Mapa = lazy(() => import("./components/Mapa.jsx"));
+const NoticiasPage = lazy(() => import("./components/NoticiasPage.jsx"));
 import EventoDetalle from "./components/EventoDetalle.jsx";
 import { eventoEnIdioma } from "./lib/i18nEventos.js";
 import { IconSun, IconCalendar, IconPin, IconStar, IconSettings, IconSparkles } from "./components/icons.jsx";
@@ -56,6 +56,7 @@ export default function App() {
   const diaPlan = fechaSeleccionada || hoyISO();
   const [planIds, setPlanIds] = useState(() => getPlan(diaPlan));
   const [sinConexion, setSinConexion] = useState(() => typeof navigator !== "undefined" && navigator.onLine === false);
+  const [promptInstalacion, setPromptInstalacion] = useState(null);
 
   const actualizarUrlEvento = useCallback((id) => {
     const url = new URL(window.location.href);
@@ -146,10 +147,27 @@ export default function App() {
       const ids = getFavoritos();
       setFavoritosCount(ids.length);
       sincronizarFavoritosPush(ids, i18n.language);
+      if (navigator.setAppBadge) navigator.setAppBadge(ids.length).catch(() => {});
     };
     window.addEventListener("donostiahoy:favoritos", actualizar);
+    if (navigator.setAppBadge && getFavoritos().length > 0) navigator.setAppBadge(getFavoritos().length).catch(() => {});
     return () => window.removeEventListener("donostiahoy:favoritos", actualizar);
   }, [i18n.language]);
+
+  useEffect(() => {
+    if (window.Capacitor?.isNativePlatform?.()) return undefined;
+    const alPrompt = (evento) => {
+      evento.preventDefault();
+      setPromptInstalacion(evento);
+    };
+    const alInstalar = () => setPromptInstalacion(null);
+    window.addEventListener("beforeinstallprompt", alPrompt);
+    window.addEventListener("appinstalled", alInstalar);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", alPrompt);
+      window.removeEventListener("appinstalled", alInstalar);
+    };
+  }, []);
 
   useEffect(() => {
     const handler = (event) => setSwUpdateWorker(event.detail?.worker || null);
@@ -318,6 +336,7 @@ export default function App() {
               <button
                 key={key}
                 onClick={() => setTab(key)}
+                onMouseEnter={key === "mapa" ? () => import("./components/Mapa.jsx") : key === "noticias" ? () => import("./components/NoticiasPage.jsx") : undefined}
                 aria-current={active ? "page" : undefined}
                 className={`relative w-full flex items-center gap-3.5 px-4 py-3.5 text-[15px] border-b border-ink/10 text-left ${
                   active ? "font-bold text-ria" : "font-medium text-ink/65 hover:text-ink"
@@ -407,7 +426,11 @@ export default function App() {
         </header>
 
         <main id="contenido" className="relative z-10 flex-1 w-full px-4 sm:px-6 lg:px-10 xl:px-14 pb-28 lg:pb-12 pt-6 lg:pt-8">
-          <div key={tab} className="page-enter w-full max-w-[1280px] mx-auto">{renderTab()}</div>
+          <div key={tab} className="page-enter w-full max-w-[1280px] mx-auto">
+            <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-seafoam/40" role="status" aria-label={t("common.cargando")} />}>
+              {renderTab()}
+            </Suspense>
+          </div>
         </main>
       </div>
 
@@ -420,6 +443,7 @@ export default function App() {
               <button
                 key={key}
                 onClick={() => setTab(key)}
+                onMouseEnter={key === "mapa" ? () => import("./components/Mapa.jsx") : key === "noticias" ? () => import("./components/NoticiasPage.jsx") : undefined}
                 aria-current={active ? "page" : undefined}
                 className={`relative min-w-[58px] flex flex-col items-center gap-1 px-2.5 py-1 ${
                   active ? "text-ria font-bold" : "text-ink/50"
@@ -444,6 +468,20 @@ export default function App() {
           onTogglePlan={manejarPlan}
           isPlanned={getPlan(fechaSeleccionada || eventoDetalle.fecha || eventoDetalle.fechas?.[0] || hoyISO()).includes(eventoDetalle.id)}
         />
+      )}
+      {promptInstalacion && !swUpdateWorker && (
+        <div role="status" className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-ink/20 bg-surface px-4 py-3 text-xs text-ink lg:bottom-6">
+          <span>{t("app.instalarAyuda")}</span>
+          <button
+            onClick={async () => {
+              await promptInstalacion.prompt();
+              setPromptInstalacion(null);
+            }}
+            className="shrink-0 rounded-lg bg-ria px-3 py-1.5 font-bold text-paper"
+          >
+            {t("app.instalar")}
+          </button>
+        </div>
       )}
       {swUpdateWorker && (
         <div role="status" className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-ink/20 bg-ink text-paper px-5 py-3 text-sm font-semibold lg:bottom-6">

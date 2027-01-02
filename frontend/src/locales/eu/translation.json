@@ -192,7 +192,8 @@
   "common": {
     "error": "Errorea datuak kargatzean",
     "gratis": "Doan",
-    "modoSinConexion": "Konexiorik gabe: gailu honetan gordetako azken agenda erakusten dugu; zaharkituta egon daiteke."
+    "modoSinConexion": "Konexiorik gabe: gailu honetan gordetako azken agenda erakusten dugu; zaharkituta egon daiteke.",
+    "cargando": "Kargatzen?"
   },
   "detalle": {
     "copiado": "Informazioa kopiatu da",

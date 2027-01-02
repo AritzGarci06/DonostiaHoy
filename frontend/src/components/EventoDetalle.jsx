@@ -5,6 +5,7 @@ import { esFavorito, toggleFavorito } from "../lib/favoritos.js";
 import { descargarICS, googleCalendarUrl, compartirEvento } from "../lib/calendar.js";
 import { enviarReporte } from "../lib/reportes.js";
 import { eventoEnIdioma } from "../lib/i18nEventos.js";
+import { trapearFoco } from "../lib/foco.js";
 
 export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned }) {
   const { t, i18n } = useTranslation();
@@ -19,12 +20,14 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
   const [reportLoading, setReportLoading] = useState(false);
 
   const closeRef = useRef(null);
+  const sheetRef = useRef(null);
 
   useEffect(() => {
     if (!evento) return;
     const anterior = document.activeElement;
     const onKeyDown = (e) => {
       if (e.key === "Escape") onClose?.();
+      trapearFoco(sheetRef.current, e);
     };
     document.addEventListener("keydown", onKeyDown);
     const overflow = document.body.style.overflow;
@@ -93,6 +96,7 @@ export default function EventoDetalle({ evento, onClose, onTogglePlan, isPlanned
       onClick={onClose}
     >
       <div
+        ref={sheetRef}
         className="sheet-enter w-full max-w-xl max-h-[90vh] overflow-auto overscroll-contain rounded-t-2xl bg-surface p-6 text-ink sm:rounded-2xl sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >

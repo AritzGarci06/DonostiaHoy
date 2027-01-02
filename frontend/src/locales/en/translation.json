@@ -192,7 +192,8 @@
   "common": {
     "error": "Error loading data",
     "gratis": "Free",
-    "modoSinConexion": "Offline: showing the last agenda saved on this device; it may be out of date."
+    "modoSinConexion": "Offline: showing the last agenda saved on this device; it may be out of date.",
+    "cargando": "Loading?"
   },
   "detalle": {
     "copiado": "Event details copied",

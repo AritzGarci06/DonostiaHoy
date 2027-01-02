@@ -192,7 +192,8 @@
   "common": {
     "error": "Error al cargar datos",
     "gratis": "Gratis",
-    "modoSinConexion": "Sin conexión: mostramos la última agenda guardada en este dispositivo; puede estar desactualizada."
+    "modoSinConexion": "Sin conexión: mostramos la última agenda guardada en este dispositivo; puede estar desactualizada.",
+    "cargando": "Cargando?"
   },
   "detalle": {
     "copiado": "Información copiada",

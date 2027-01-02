@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { trapearFoco } from "../lib/foco.js";
 
 export default function NoticiaDetalle({ noticia, onClose }) {
   const { t, i18n } = useTranslation();
   const cerrarRef = useRef(null);
+  const sheetRef = useRef(null);
   const [compartido, setCompartido] = useState(false);
 
   useEffect(() => {
@@ -15,6 +17,7 @@ export default function NoticiaDetalle({ noticia, onClose }) {
     cerrarRef.current?.focus();
     const onKey = (evento) => {
       if (evento.key === "Escape") onClose();
+      trapearFoco(sheetRef.current, evento);
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -52,6 +55,7 @@ export default function NoticiaDetalle({ noticia, onClose }) {
       onClick={onClose}
     >
       <div
+        ref={sheetRef}
         role="dialog"
         aria-modal="true"
         aria-label={noticia.titulo}
