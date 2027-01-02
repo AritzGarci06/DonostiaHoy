@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { googleCalendarUrl, urlEvento } from "../calendar.js";
+import { googleCalendarUrl, urlEvento, urlTarjetaEvento } from "../calendar.js";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe("googleCalendarUrl", () => {
   it("genera un enlace con fechas, zona y texto del evento", () => {
@@ -31,5 +34,20 @@ describe("urlEvento", () => {
     expect(urlEvento("ssf0vd")).toBe("https://aritzgarci06.github.io/DonostiaHoy/?tab=mapa&evento=ssf0vd");
     vi.stubGlobal("window", { location: { href: "https://aritzgarci06.github.io/DonostiaHoy/#top" } });
     expect(urlEvento("ssf0vd")).toBe("https://aritzgarci06.github.io/DonostiaHoy/?evento=ssf0vd");
+  });
+});
+
+describe("urlTarjetaEvento", () => {
+  it("usa el endpoint /api/og cuando hay API pública configurada", () => {
+    vi.stubEnv("VITE_API_URL", "https://donostiahoy.onrender.com/api");
+    vi.stubGlobal("window", { location: { href: "https://aritzgarci06.github.io/DonostiaHoy/" } });
+    expect(urlTarjetaEvento("ssf0vd")).toBe("https://donostiahoy.onrender.com/og?evento=ssf0vd");
+  });
+
+  it("recurre a la URL de la app si la API es relativa o no hay id", () => {
+    vi.stubEnv("VITE_API_URL", "/api");
+    vi.stubGlobal("window", { location: { href: "https://aritzgarci06.github.io/DonostiaHoy/" } });
+    expect(urlTarjetaEvento("ssf0vd")).toBe("https://aritzgarci06.github.io/DonostiaHoy/?evento=ssf0vd");
+    expect(urlTarjetaEvento(null)).toBe("");
   });
 });

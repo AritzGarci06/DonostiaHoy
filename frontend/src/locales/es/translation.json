@@ -6,7 +6,7 @@
     "actualizarAhora": "Actualizar ahora",
     "saltarContenido": "Saltar al contenido",
     "instalar": "Instalar app",
-    "instalarAyuda": "A?ade DonostiaHoy a tu pantalla de inicio"
+    "instalarAyuda": "Añade DonostiaHoy a tu pantalla de inicio"
   },
   "nav": {
     "hoy": "Hoy",
@@ -57,9 +57,9 @@
     "abrirRuta": "Ver ruta y tiempos en Google Maps",
     "paradasSinUbicacion": "{{count}} paradas sin coordenadas fiables; se omiten de la ruta.",
     "rutaNoDisponible": "La ruta necesita al menos dos eventos con ubicación fiable.",
-    "tiempoMiUbicacion": "Usar mi ubicaci?n",
+    "tiempoMiUbicacion": "Usar mi ubicación",
     "tiempoDonostia": "Volver a Donostia",
-    "tiempoUbicacion": "Tiempo en tu ubicaci?n"
+    "tiempoUbicacion": "Tiempo en tu ubicación"
   },
   "eventos": {
     "title": "Eventos",
@@ -104,7 +104,7 @@
     "filtrosGuardados": "Filtros guardados",
     "quitarFiltro": "Quitar {{filtro}}",
     "hastaFecha": "Hasta",
-    "datosAntiguos": "Datos guardados sin conexi?n (pueden estar desactualizados)"
+    "datosAntiguos": "Datos guardados sin conexión (pueden estar desactualizados)"
   },
   "tiempo": {
     "title": "Tiempo y Surf",
@@ -187,13 +187,13 @@
     "cerrar": "Cerrar noticia",
     "fuente": "El Diario Vasco",
     "idiomaOriginal": "Las noticias se publican en el idioma original de la fuente (español).",
-    "cargarMas": "Cargar m?s noticias"
+    "cargarMas": "Cargar más noticias"
   },
   "common": {
     "error": "Error al cargar datos",
     "gratis": "Gratis",
     "modoSinConexion": "Sin conexión: mostramos la última agenda guardada en este dispositivo; puede estar desactualizada.",
-    "cargando": "Cargando?"
+    "cargando": "Cargando…"
   },
   "detalle": {
     "copiado": "Información copiada",
@@ -223,12 +223,12 @@
     "reportePendiente": "Sin conexión: guardamos tu aviso y lo enviaremos cuando vuelva la red.",
     "reporteError": "No se pudo enviar el aviso. Inténtalo de nuevo más tarde.",
     "accesibilidad_silla_ruedas": "Accesible con silla de ruedas",
-    "accesibilidad_bano_adaptado": "Ba?o adaptado",
+    "accesibilidad_bano_adaptado": "Baño adaptado",
     "accesibilidad_accesible": "Accesible",
     "avisarAccesibilidad": "Avisar de accesibilidad",
     "reporteCategoria": "Tipo de aviso",
     "reporteCat_datos": "Datos del evento",
     "reporteCat_accesibilidad": "Accesibilidad",
-    "reporteAccesibilidadPlaceholder": "Cu?ntanos qu? has encontrado sobre el acceso al recinto..."
+    "reporteAccesibilidadPlaceholder": "Cuéntanos qué has encontrado sobre el acceso al recinto..."
   }
 }

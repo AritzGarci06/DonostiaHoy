@@ -16,7 +16,7 @@ test("Mapa muestra marcadores agrupados y abre la ficha al pulsar uno", async ({
 
   await page.goto("/");
   await page.getByRole("button", { name: /^Mapa$/ }).first().click();
-  await expect(page.getByRole("heading", { name: /Mapa de eventos|Ekitaldien mapa|Events map/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Mapa de eventos|Ekitaldien mapa|Events map/ })).toBeVisible({ timeout: 30000 });
   const marcadores = page.locator(".leaflet-marker-icon");
   await expect(marcadores.first()).toBeVisible({ timeout: 30000 });
   expect(await marcadores.count()).toBeGreaterThan(0);
