@@ -16,10 +16,24 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            def keystorePath = project.findProperty('DH_KEYSTORE_PATH') ?: System.getenv('DH_KEYSTORE_PATH')
+            if (keystorePath && file(keystorePath).exists()) {
+                storeFile file(keystorePath)
+                storePassword project.findProperty('DH_KEYSTORE_PASSWORD') ?: System.getenv('DH_KEYSTORE_PASSWORD')
+                keyAlias project.findProperty('DH_KEY_ALIAS') ?: System.getenv('DH_KEY_ALIAS') ?: 'donostiahoy'
+                keyPassword project.findProperty('DH_KEY_PASSWORD') ?: System.getenv('DH_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (signingConfigs.release.storeFile != null) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }

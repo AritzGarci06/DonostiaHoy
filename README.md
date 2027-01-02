@@ -59,6 +59,23 @@ Tabakalera figura en el estado de fuentes, pero su web bloquea el acceso automat
 - **Frontend:** GitHub Pages con `.github/workflows/deploy.yml` (`GITHUB_PAGES=true` y `VITE_API_URL` como secreto del repositorio).
 - **Backend:** servicio Node en Render (Root Directory `backend`, Build `npm install`, Start `npm start`). Tras cambios en el backend, *Manual Deploy → Deploy latest commit*.
 
+## App para Android (.apk)
+
+El APK es una WebView de Capacitor que abre la versión publicada en GitHub Pages. **Se actualiza sola**: al hacer `push` a `main`, el Service Worker detecta el nuevo bundle y muestra «Actualizar ahora»; no hace falta recompilar ni reinstalar el APK.
+
+Para generarlo en local hace falta **JDK 21**, **Android SDK (platform 36, build-tools 36)** y `ANDROID_HOME`:
+
+```bash
+npm --prefix frontend install
+npm --prefix frontend run build
+npm --prefix frontend exec -- cap sync android
+cd frontend/android
+$env:DH_KEYSTORE_PATH="ruta/al/keystore"; $env:DH_KEYSTORE_PASSWORD="..."; $env:DH_KEY_ALIAS="donostiahoy"; $env:DH_KEY_PASSWORD="..."
+.\gradlew.bat assembleRelease
+```
+
+El APK firmado sale en `frontend/android/app/build/outputs/apk/release/app-release.apk`. Conserva el keystore y su contraseña: son necesarios para firmar futuras versiones con la misma identidad. Las notificaciones Web Push en la WebView requieren FCM (no configurado); los avisos del navegador/PWA sí funcionan.
+
 ## Stack y privacidad
 
 React · Vite · Tailwind · Leaflet · Supabase JS · Node.js · Express · Cheerio · Web Push.
