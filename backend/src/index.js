@@ -47,6 +47,7 @@ async function obtenerNoticias() {
 }
 const app = express();
 const PORT = process.env.PORT || 3001;
+const APP_URL = process.env.APP_URL || "https://aritzgarci06.github.io/DonostiaHoy/";
 const LAT = 43.3183;
 const LON = -2.008;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -270,6 +271,57 @@ app.post("/api/events/refresh", (req, res) => {
     if (key.startsWith("partidos-")) cache.delete(key);
   }
   res.json({ ok: true });
+});
+
+function escaparHtml(texto) {
+  return String(texto || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+app.get("/api/og", async (req, res) => {
+  const id = String(req.query.evento || "").slice(0, 120);
+  let evento = null;
+  try {
+    const eventos = await getEvents();
+    evento = id ? eventos.find((e) => String(e.id) === id) : null;
+  } catch {}
+  const titulo = evento ? `${evento.titulo} · DonostiaHoy` : "DonostiaHoy 🌅 — Qué hay hoy en Donostia";
+  const descripcion = evento
+    ? (evento.descripcion || `${evento.lugar || "Donostia"} · ${evento.fecha || ""} ${evento.hora || ""}`).slice(0, 200)
+    : "Agenda cultural, noticias de Gipuzkoa, tiempo y mapa de Donostia / San Sebastián.";
+  const imagen = evento?.imagen && /^https?:\/\//i.test(evento.imagen) ? evento.imagen : "";
+  const canonical = new URL(id ? `?evento=${encodeURIComponent(id)}` : "", APP_URL).href;
+  const cabeceras = [
+    `<meta charset="utf-8">`,
+    `<meta name="viewport" content="width=device-width, initial-scale=1">`,
+    `<meta name="theme-color" content="#0E6F66">`,
+    `<title>${escaparHtml(titulo)}</title>`,
+    `<meta name="description" content="${escaparHtml(descripcion)}">`,
+    `<meta property="og:type" content="article">`,
+    `<meta property="og:site_name" content="DonostiaHoy">`,
+    `<meta property="og:title" content="${escaparHtml(titulo)}">`,
+    `<meta property="og:description" content="${escaparHtml(descripcion)}">`,
+    `<meta property="og:url" content="${escaparHtml(canonical)}">`,
+    `<meta name="twitter:card" content="${imagen ? "summary_large_image" : "summary"}">`,
+    `<meta name="twitter:title" content="${escaparHtml(titulo)}">`,
+    `<meta name="twitter:description" content="${escaparHtml(descripcion)}">`,
+  ];
+  if (imagen) {
+    cabeceras.push(
+      `<meta property="og:image" content="${escaparHtml(imagen)}">`,
+      `<meta name="twitter:image" content="${escaparHtml(imagen)}">`
+    );
+  }
+  const html = `<!DOCTYPE html><html lang="es"><head>${cabeceras.join("")}</head>`
+    + `<body style="font-family:system-ui,sans-serif;background:#F2F3EE;color:#10242E;padding:32px">`
+    + `<h1>${escaparHtml(titulo)}</h1><p>${escaparHtml(descripcion)}</p>`
+    + `<p><a href="${escaparHtml(canonical)}" style="color:#0E6F66;font-weight:700">Abrir en DonostiaHoy</a></p>`
+    + `</body></html>`;
+  res.status(evento || !id ? 200 : 404).type("html").send(html);
 });
 
 app.post("/api/reports", (req, res) => {

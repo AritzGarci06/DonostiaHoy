@@ -25,6 +25,7 @@ import {
 } from "./lib/supabase.js";
 import { API_BASE_URL, hoyISO } from "./lib/useApi.js";
 import { sincronizarReportesPendientes } from "./lib/reportes.js";
+import { aplicarSeoEvento, restaurarSeo } from "./lib/seo.js";
 import { sincronizarFavoritosPush } from "./lib/push.js";
 
 const TABS = [
@@ -211,6 +212,12 @@ export default function App() {
       .finally(() => { if (active) setSyncing(false); });
     return () => { active = false; };
   }, [user?.id]);
+
+  useEffect(() => {
+    if (eventoDetalle) aplicarSeoEvento(eventoEnIdioma(eventoDetalle, i18n.language));
+    else restaurarSeo();
+    return () => restaurarSeo();
+  }, [eventoDetalle, i18n.language]);
 
   useEffect(() => {
     if (!user || syncing) return undefined;
