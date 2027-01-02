@@ -27,3 +27,5 @@ npm-debug.log*
 # IDE
 .vscode/
 .idea/
+frontend/test-results/
+frontend/playwright-report/
