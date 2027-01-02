@@ -27,6 +27,7 @@ import { API_BASE_URL, hoyISO } from "./lib/useApi.js";
 import { sincronizarReportesPendientes } from "./lib/reportes.js";
 import { aplicarSeoEvento, restaurarSeo } from "./lib/seo.js";
 import { sincronizarFavoritosPush } from "./lib/push.js";
+import { iniciarComprobacionActualizaciones } from "./lib/version.js";
 
 const TABS = [
   { key: "hoy", icon: IconSun, label: "nav.hoy" },
@@ -155,6 +156,8 @@ export default function App() {
     window.addEventListener("donostiahoy:sw-update", handler);
     return () => window.removeEventListener("donostiahoy:sw-update", handler);
   }, []);
+
+  useEffect(() => iniciarComprobacionActualizaciones(), []);
 
   useEffect(() => {
     const alConectar = () => {

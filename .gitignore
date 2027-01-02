@@ -29,3 +29,11 @@ npm-debug.log*
 .idea/
 frontend/test-results/
 frontend/playwright-report/
+
+# Android / Capacitor build output and signing secrets
+frontend/android/.gradle/
+frontend/android/build/
+frontend/android/app/build/
+frontend/android/local.properties
+*.keystore
+*.apk

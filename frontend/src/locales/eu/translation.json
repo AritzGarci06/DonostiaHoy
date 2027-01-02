@@ -162,6 +162,7 @@
     "actualizacion": "Aplikazioaren eguneratzea",
     "actualizacionAyuda": "Egiaztatu eskuz bertsio berri bat eskuragarri dagoen.",
     "comprobarActualizacion": "Eguneratzeak egiaztatu",
+    "versionActual": "Argitaratutako bertsioa",
     "comprobandoActualizacion": "Egiaztatzen…",
     "actualizacionNoDisponible": "Ezin izan da egiaztatu. Saiatu berriro."
   },

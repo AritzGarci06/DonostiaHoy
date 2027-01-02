@@ -162,6 +162,7 @@
     "actualizacion": "Actualización de la app",
     "actualizacionAyuda": "Comprueba manualmente si hay una nueva versión disponible.",
     "comprobarActualizacion": "Comprobar actualizaciones",
+    "versionActual": "Versión publicada",
     "comprobandoActualizacion": "Comprobando…",
     "actualizacionNoDisponible": "No se pudo comprobar. Inténtalo de nuevo."
   },

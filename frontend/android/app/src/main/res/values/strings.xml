@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">DonostiaHoy</string>
+    <string name="title_activity_main">DonostiaHoy</string>
+    <string name="package_name">eus.donostiahoy.app</string>
+    <string name="custom_url_scheme">eus.donostiahoy.app</string>
+</resources>

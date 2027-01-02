@@ -1,0 +1,26 @@
+{
+  "appId": "eus.donostiahoy.app",
+  "appName": "DonostiaHoy",
+  "webDir": "dist",
+  "server": {
+    "url": "https://aritzgarci06.github.io/DonostiaHoy/",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "backgroundColor": "#F2F3EE"
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0E6F66"
+    },
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#0E6F66",
+      "showSpinner": false
+    }
+  }
+}

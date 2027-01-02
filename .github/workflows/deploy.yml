@@ -44,6 +44,10 @@ jobs:
           VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
           GITHUB_PAGES: "true"
 
+      - name: Write version.json
+        run: |
+          node -e "const fs=require('fs');fs.writeFileSync('frontend/dist/version.json',JSON.stringify({version:'1.0.${{ github.run_number }}',commit:'${{ github.sha }}'.slice(0,7),builtAt:new Date().toISOString()},null,2))"
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

@@ -4,6 +4,7 @@ import { IconCheck, IconSparkles } from "./icons.jsx";
 import { activarNotificaciones, desactivarNotificaciones, estadoNotificaciones } from "../lib/push.js";
 import { getFavoritos } from "../lib/favoritos.js";
 import { useFetch } from "../lib/useApi.js";
+import { obtenerVersion } from "../lib/version.js";
 
 const IDIOMAS = [
   { code: "es", label: "Castellano", flag: "🇪🇸" },
@@ -26,6 +27,7 @@ export default function Ajustes({
   const [signingOut, setSigningOut] = useState(false);
   const [updateChecking, setUpdateChecking] = useState(false);
   const [updateMessage, setUpdateMessage] = useState("");
+  const [version, setVersion] = useState(null);
   const { data: eventsData } = useFetch("/events");
   const categories = eventsData?.tipos?.length
     ? eventsData.tipos
@@ -34,6 +36,7 @@ export default function Ajustes({
 
   useEffect(() => {
     estadoNotificaciones().then(setPushOn).catch(() => {});
+    obtenerVersion().then(setVersion);
   }, []);
 
   const togglePush = async () => {
@@ -300,6 +303,9 @@ export default function Ajustes({
           {updateChecking ? t("ajustes.comprobandoActualizacion") : t("ajustes.comprobarActualizacion")}
         </button>
         {updateMessage && <p role="status" className="mt-3 text-xs text-ink/55">{updateMessage}</p>}
+        <p className="mt-3 text-[11px] text-ink/45">
+          {t("ajustes.versionActual")}: {version ? `${version.version} · ${version.commit}` : "—"}
+        </p>
       </section>
     </div>
   );
