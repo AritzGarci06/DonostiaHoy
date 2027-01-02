@@ -17,7 +17,7 @@ import { detectarAccesibilidad } from "./accesibilidad.js";
 
 const DV_RSS_URL = "https://www.diariovasco.com/rss/2.0?section=gipuzkoa";
 
-async function obtenerNoticias() {
+async function obtenerNoticias(limite = 12) {
   const r = await fetch(DV_RSS_URL, {
     headers: { "User-Agent": "DonostiaHoy/1.0" },
     signal: AbortSignal.timeout(15000),
@@ -25,7 +25,7 @@ async function obtenerNoticias() {
   if (!r.ok) throw new Error(`RSS respondió ${r.status}`);
   const xml = await r.text();
   const items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
-  return items.slice(0, 12).map((item) => {
+  return items.slice(0, limite).map((item) => {
     const get = (tag) => {
       const m = item.match(new RegExp(`<${tag}[^>]*><!\\[CDATA\\[(.*?)\\]\\]></${tag}>`, "s"))
         || item.match(new RegExp(`<${tag}[^>]*>(.*?)</${tag}>`, "s"));
@@ -282,8 +282,15 @@ function escaparHtml(texto) {
     .replace(/'/g, "&#39;");
 }
 
+const BOTS_OG = /whatsapp|telegram|twitter|facebook|linkedin|slack|discord|skype|pinterest|reddit|facebookexternalhit|googlebot|bingbot|applebot|duckduckbot|preview|crawler|embed/i;
+
 app.get("/api/og", async (req, res) => {
   const id = String(req.query.evento || "").slice(0, 120);
+  if (!BOTS_OG.test(req.get("user-agent") || "")) {
+    const destino = new URL(id ? `?evento=${encodeURIComponent(id)}` : "", APP_URL).href;
+    return res.redirect(302, destino);
+  }
+  res.set("Cache-Control", "public, max-age=300");
   let evento = null;
   try {
     const eventos = await getEvents();
@@ -359,9 +366,10 @@ app.post("/api/reports", (req, res) => {
   }
 });
 
-app.get("/api/news", async (_req, res) => {
+app.get("/api/news", async (req, res) => {
   try {
-    const noticias = await obtenerNoticias();
+    const limite = Math.min(100, Math.max(1, Number(req.query.limit) || 12));
+    const noticias = await obtenerNoticias(limite);
     res.json({ count: noticias.length, noticias });
   } catch (err) {
     res.status(502).json({ error: "No se pudieron cargar las noticias", detail: err.message });

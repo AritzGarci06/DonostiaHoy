@@ -89,17 +89,25 @@ export function urlEvento(id) {
   return url.toString();
 }
 
+export function urlTarjetaEvento(id) {
+  if (!id) return "";
+  const base = (import.meta.env.VITE_API_URL || "").replace(/\/api\/?$/, "");
+  if (!/^https?:\/\//i.test(base)) return urlEvento(id);
+  return `${base}/og?evento=${encodeURIComponent(String(id))}`;
+}
+
 export async function compartirEvento(evento) {
   const enlace = urlEvento(evento?.id);
+  const tarjeta = urlTarjetaEvento(evento?.id);
   const texto = `${evento.titulo} · ${evento.fecha} ${evento.hora} · ${evento.lugar} (${evento.precio})`;
   if (navigator.share) {
     try {
-      await navigator.share({ title: evento.titulo, text: texto, url: enlace || evento.enlace });
+      await navigator.share({ title: evento.titulo, text: texto, url: tarjeta || enlace || evento.enlace });
       return true;
     } catch (e) { if (e.name === "AbortError") return false; }
   }
   try {
-    await navigator.clipboard.writeText([texto, enlace, evento.enlace].filter(Boolean).join("\n"));
+    await navigator.clipboard.writeText([texto, tarjeta || enlace, evento.enlace].filter(Boolean).join("\n"));
     return "copiado";
   } catch {
     return false;

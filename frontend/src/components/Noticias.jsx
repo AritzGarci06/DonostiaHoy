@@ -5,7 +5,8 @@ import NoticiaDetalle from "./NoticiaDetalle.jsx";
 
 export default function Noticias({ showAll = false }) {
   const { t, i18n } = useTranslation();
-  const { data, loading, error } = useFetch("/news");
+  const [limite, setLimite] = useState(12);
+  const { data, loading, error } = useFetch(showAll ? `/news?limit=${limite}` : "/news?limit=2");
   const [noticiaActiva, setNoticiaActiva] = useState(null);
 
   if (loading) {
@@ -32,6 +33,7 @@ export default function Noticias({ showAll = false }) {
   if (error || !data?.noticias?.length) return null;
 
   const noticias = showAll ? data.noticias : data.noticias.slice(0, 2);
+  const puedeCargarMas = showAll && noticias.length >= limite && limite < 100;
   const idioma = String(i18n.language || "es").split("-")[0];
   const formatearFecha = (iso) => {
     try {
@@ -88,6 +90,15 @@ export default function Noticias({ showAll = false }) {
           </button>
         ))}
       </div>
+      {puedeCargarMas && (
+        <button
+          type="button"
+          onClick={() => setLimite((n) => Math.min(100, n + 12))}
+          className="mt-6 w-full rounded-xl border border-ink/10 bg-surface px-4 py-3 text-sm font-bold text-ria hover:border-ria/45"
+        >
+          {t("noticias.cargarMas")}
+        </button>
+      )}
       <NoticiaDetalle noticia={noticiaActiva} onClose={() => setNoticiaActiva(null)} />
     </>
   );
