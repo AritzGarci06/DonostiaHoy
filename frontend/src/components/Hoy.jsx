@@ -20,6 +20,9 @@ export default function Hoy({
   const [climaDirecto, setClimaDirecto] = useState(() => {
     try { return JSON.parse(localStorage.getItem("donostiahoy:weather-directo") || "null"); } catch { return null; }
   });
+  const [climaUbicacion, setClimaUbicacion] = useState(null);
+  const [climaGeoCargando, setClimaGeoCargando] = useState(false);
+  const [climaGeoError, setClimaGeoError] = useState("");
 
   useEffect(() => {
     if (!wError) return undefined;
@@ -44,7 +47,30 @@ export default function Hoy({
     return () => { activo = false; };
   }, [wError]);
 
-  const climaEfectivo = clima || climaDirecto;
+  const usarClimaUbicacion = () => {
+    setClimaGeoError("");
+    if (!navigator.geolocation) { setClimaGeoError(t("eventos.geolocalizacionNoDisponible")); return; }
+    setClimaGeoCargando(true);
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords.latitude}&longitude=${coords.longitude}&hourly=temperature_2m,wind_speed_10m&timezone=auto&forecast_days=1`;
+          const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+          if (!r.ok) throw new Error();
+          const weather = await r.json();
+          setClimaUbicacion({ lat: coords.latitude, lon: coords.longitude, weather });
+        } catch {
+          setClimaGeoError(t("hoy.reintentarTiempo"));
+        } finally {
+          setClimaGeoCargando(false);
+        }
+      },
+      () => { setClimaGeoCargando(false); setClimaGeoError(t("eventos.geolocalizacionError")); },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+    );
+  };
+
+  const climaEfectivo = climaUbicacion || clima || climaDirecto;
   const now = new Date().getHours();
   const fmt = (valor) => typeof valor === "number"
     ? new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(valor)
@@ -127,10 +153,23 @@ export default function Hoy({
             </p>
           </div>
         </div>
-        {wError && !climaEfectivo && (
-          <div role="status" aria-live="polite" className="border-t border-paper/20 px-5 py-2 sm:px-9">
-            <button onClick={recargarW} className="text-xs font-semibold underline underline-offset-2">
-              {t("hoy.reintentarTiempo")}
+        {(wError && !climaEfectivo) || climaUbicacion || climaGeoError ? (
+          <div role="status" aria-live="polite" className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-paper/20 px-5 py-2.5 text-xs sm:px-9">
+            {climaUbicacion && <span className="font-semibold text-paper/85">{t("hoy.tiempoUbicacion")}</span>}
+            <button onClick={climaUbicacion ? () => { setClimaUbicacion(null); setClimaGeoError(""); } : usarClimaUbicacion} disabled={climaGeoCargando} className="font-semibold underline underline-offset-2 disabled:opacity-60">
+              {climaGeoCargando ? t("eventos.actualizando") : climaUbicacion ? t("hoy.tiempoDonostia") : t("hoy.tiempoMiUbicacion")}
+            </button>
+            {wError && !climaEfectivo && (
+              <button onClick={recargarW} className="font-semibold underline underline-offset-2">
+                {t("hoy.reintentarTiempo")}
+              </button>
+            )}
+            {climaGeoError && <span className="text-paper/80">{climaGeoError}</span>}
+          </div>
+        ) : (
+          <div className="flex justify-end border-t border-paper/20 px-5 py-2 sm:px-9">
+            <button onClick={usarClimaUbicacion} className="text-xs font-semibold text-paper/80 underline underline-offset-2 hover:text-paper">
+              {t("hoy.tiempoMiUbicacion")}
             </button>
           </div>
         )}

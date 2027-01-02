@@ -4,7 +4,9 @@
     "tagline": "Qué hay hoy en Donostia",
     "actualizacionDisponible": "Hay una nueva versión disponible.",
     "actualizarAhora": "Actualizar ahora",
-    "saltarContenido": "Saltar al contenido"
+    "saltarContenido": "Saltar al contenido",
+    "instalar": "Instalar app",
+    "instalarAyuda": "A?ade DonostiaHoy a tu pantalla de inicio"
   },
   "nav": {
     "hoy": "Hoy",
@@ -54,7 +56,10 @@
     "transportePublico": "Transporte público",
     "abrirRuta": "Ver ruta y tiempos en Google Maps",
     "paradasSinUbicacion": "{{count}} paradas sin coordenadas fiables; se omiten de la ruta.",
-    "rutaNoDisponible": "La ruta necesita al menos dos eventos con ubicación fiable."
+    "rutaNoDisponible": "La ruta necesita al menos dos eventos con ubicación fiable.",
+    "tiempoMiUbicacion": "Usar mi ubicaci?n",
+    "tiempoDonostia": "Volver a Donostia",
+    "tiempoUbicacion": "Tiempo en tu ubicaci?n"
   },
   "eventos": {
     "title": "Eventos",
@@ -94,7 +99,12 @@
     "geolocalizacionNoDisponible": "Este dispositivo no permite compartir la ubicación.",
     "geolocalizacionError": "No se pudo obtener tu ubicación. Revisa el permiso del navegador.",
     "ordenDistancia": "Más cercanos primero",
-    "enCurso": "En curso"
+    "enCurso": "En curso",
+    "terminaEn": "Termina en {{min}} min",
+    "filtrosGuardados": "Filtros guardados",
+    "quitarFiltro": "Quitar {{filtro}}",
+    "hastaFecha": "Hasta",
+    "datosAntiguos": "Datos guardados sin conexi?n (pueden estar desactualizados)"
   },
   "tiempo": {
     "title": "Tiempo y Surf",
@@ -176,7 +186,8 @@
     "compartido": "Noticia compartida",
     "cerrar": "Cerrar noticia",
     "fuente": "El Diario Vasco",
-    "idiomaOriginal": "Las noticias se publican en el idioma original de la fuente (español)."
+    "idiomaOriginal": "Las noticias se publican en el idioma original de la fuente (español).",
+    "cargarMas": "Cargar m?s noticias"
   },
   "common": {
     "error": "Error al cargar datos",

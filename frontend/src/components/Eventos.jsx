@@ -6,22 +6,34 @@ import { distanciaKm } from "../lib/geo.js";
 import { eventoEnIdioma } from "../lib/i18nEventos.js";
 
 const PRECIO = ["todos", "gratis", "dePago"];
+const FILTROS_KEY = "donostiahoy:filtros-eventos";
+
+function leerFiltrosGuardados() {
+  try {
+    const guardados = JSON.parse(localStorage.getItem(FILTROS_KEY) || "{}");
+    return guardados && typeof guardados === "object" ? guardados : {};
+  } catch {
+    return {};
+  }
+}
 
 export default function Eventos({ fecha, setFecha, onOpenEvento }) {
   const { t, i18n } = useTranslation();
   const { data, error, loading, recargar, offline } = useFetch("/events");
-  const [tipo, setTipo] = useState("todos");
-  const [lugar, setLugar] = useState("todos");
-  const [precio, setPrecio] = useState("todos");
-  const [orden, setOrden] = useState("hora");
-  const [q, setQ] = useState("");
+  const guardados = leerFiltrosGuardados();
+  const [tipo, setTipo] = useState(guardados.tipo || "todos");
+  const [lugar, setLugar] = useState(guardados.lugar || "todos");
+  const [precio, setPrecio] = useState(PRECIO.includes(guardados.precio) ? guardados.precio : "todos");
+  const [orden, setOrden] = useState(["hora", "gratis", "precio", "distancia"].includes(guardados.orden) ? guardados.orden : "hora");
+  const [q, setQ] = useState(guardados.q || "");
+  const [fechaFin, setFechaFin] = useState(null);
   const [ubicacion, setUbicacion] = useState(null);
   const [radioKm, setRadioKm] = useState(() => {
     const guardado = Number(localStorage.getItem("donostiahoy:radioKm"));
     return [1, 3, 5, 10, 20].includes(guardado) ? guardado : 5;
   });
   const [geoError, setGeoError] = useState("");
-  const [soloInfantiles, setSoloInfantiles] = useState(false);
+  const [soloInfantiles, setSoloInfantiles] = useState(Boolean(guardados.soloInfantiles));
   const [refreshing, setRefreshing] = useState(false);
   const [refreshMessage, setRefreshMessage] = useState("");
 
@@ -44,16 +56,22 @@ export default function Eventos({ fecha, setFecha, onOpenEvento }) {
   }, [i18n.language]);
 
   useEffect(() => {
-    try { localStorage.setItem("donostiahoy:radioKm", String(radioKm)); } catch {}
-  }, [radioKm]);
+    try {
+      localStorage.setItem("donostiahoy:radioKm", String(radioKm));
+      localStorage.setItem(FILTROS_KEY, JSON.stringify({ tipo, lugar, precio, orden, q, soloInfantiles }));
+    } catch {}
+  }, [radioKm, tipo, lugar, precio, orden, q, soloInfantiles]);
   const fuentesActivas = Object.entries(data?.sources || {}).filter(([, source]) => source.ok).map(([name]) => name);
   const actualizado = data?.updatedAt
     ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(data.updatedAt))
     : null;
 
   const normalizar = (s) => (s || "").toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const limiteFecha = fechaFin && fechaFin >= fecha ? fechaFin : null;
   const filtrados = useMemo(() => todos.filter((e) => {
+    const inicioEvento = e.fecha || e.fechas?.[0];
     if (fecha && !(e.fecha === fecha || (e.fechas?.length > 1 && fecha >= e.fechas[0] && fecha <= e.fechas[e.fechas.length - 1]))) return false;
+    if (limiteFecha && (!inicioEvento || inicioEvento > limiteFecha)) return false;
     if (tipo !== "todos" && e.tipo !== tipo) return false;
     if (lugar !== "todos" && e.lugar !== lugar) return false;
     if (precio === "gratis" && !e.gratis) return false;
@@ -84,8 +102,18 @@ export default function Eventos({ fecha, setFecha, onOpenEvento }) {
     return fechaA.localeCompare(fechaB)
       || String(a.hora || "").localeCompare(String(b.hora || ""))
       || String(a.titulo || "").localeCompare(String(b.titulo || ""));
-  }), [todos, fecha, tipo, lugar, precio, q, soloInfantiles, ubicacion, radioKm, orden]);
-  const hayFiltros = Boolean(fecha || tipo !== "todos" || lugar !== "todos" || precio !== "todos" || q || soloInfantiles || ubicacion);
+  }), [todos, fecha, limiteFecha, tipo, lugar, precio, q, soloInfantiles, ubicacion, radioKm, orden]);
+  const chips = [
+    fecha && { key: "fecha", texto: fecha, limpiar: () => { setFecha(null); setFechaFin(null); } },
+    limiteFecha && { key: "fechaFin", texto: `${t("eventos.hastaFecha")} ${limiteFecha}`, limpiar: () => setFechaFin(null) },
+    tipo !== "todos" && { key: "tipo", texto: tipo, limpiar: () => setTipo("todos") },
+    lugar !== "todos" && { key: "lugar", texto: lugar, limpiar: () => setLugar("todos") },
+    precio !== "todos" && { key: "precio", texto: t(`eventos.${precio}`), limpiar: () => setPrecio("todos") },
+    q && { key: "q", texto: `“${q}”`, limpiar: () => setQ("") },
+    soloInfantiles && { key: "infantiles", texto: t("eventos.soloInfantiles"), limpiar: () => setSoloInfantiles(false) },
+    ubicacion && { key: "cercania", texto: `${radioKm} km`, limpiar: () => { setUbicacion(null); if (orden === "distancia") setOrden("hora"); } },
+  ].filter(Boolean);
+  const hayFiltros = chips.length > 0;
   const solicitarUbicacion = () => {
     setGeoError("");
     if (!navigator.geolocation) {
@@ -118,6 +146,7 @@ export default function Eventos({ fecha, setFecha, onOpenEvento }) {
   };
   const limpiarFiltros = () => {
     setFecha(null);
+    setFechaFin(null);
     setTipo("todos");
     setLugar("todos");
     setPrecio("todos");
@@ -159,12 +188,14 @@ export default function Eventos({ fecha, setFecha, onOpenEvento }) {
             className="rounded-xl border border-ink/10 bg-surface px-3 py-2.5 text-xs font-semibold text-ink"
           />
           {fecha && (
-            <button
-              onClick={() => setFecha(null)}
-              className="rounded-xl px-2 py-2 text-xs font-bold text-ria hover:text-ink"
-            >
-              {t("eventos.quitarFecha")}
-            </button>
+            <input
+              type="date"
+              value={fechaFin || ""}
+              min={fecha}
+              onChange={(e) => setFechaFin(e.target.value || null)}
+              aria-label={t("eventos.hastaFecha")}
+              className="rounded-xl border border-ink/10 bg-surface px-3 py-2.5 text-xs font-semibold text-ink"
+            />
           )}
         </div>
       </div>
@@ -264,6 +295,28 @@ export default function Eventos({ fecha, setFecha, onOpenEvento }) {
         </div>
       </div>
 
+      {offline && data?.eventos?.length > 0 && (
+        <p role="status" className="rounded-xl border border-signal/40 bg-signal/10 px-4 py-2.5 text-xs font-semibold text-ink">
+          {t("eventos.datosAntiguos")}
+        </p>
+      )}
+
+      {chips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2" aria-label={t("eventos.filtrosGuardados")}>
+          {chips.map((chip) => (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={chip.limpiar}
+              aria-label={t("eventos.quitarFiltro", { filtro: chip.texto })}
+              className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-surface px-3 py-1.5 text-xs font-semibold text-ink/80 hover:border-ria hover:text-ria"
+            >
+              {chip.texto} <span aria-hidden="true" className="text-ink/40">×</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {loading ? (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2, 3, 4, 5].map((n) => <div key={n} className="h-32 animate-pulse rounded-2xl bg-seafoam/50" />)}
@@ -282,7 +335,7 @@ export default function Eventos({ fecha, setFecha, onOpenEvento }) {
       ) : (
         <>
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-ink/65">{t("eventos.resultados", { count: filtrados.length })}</p>
+            <p aria-live="polite" className="text-xs font-semibold text-ink/65">{t("eventos.resultados", { count: filtrados.length })}</p>
             {orden === "gratis" && <span className="text-[10px] font-bold text-ria">{t("eventos.ordenGratis")}</span>}
           </div>
           <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">

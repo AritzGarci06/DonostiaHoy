@@ -4,7 +4,9 @@
     "tagline": "What's on today in Donostia",
     "actualizacionDisponible": "A new version is available.",
     "actualizarAhora": "Update now",
-    "saltarContenido": "Skip to content"
+    "saltarContenido": "Skip to content",
+    "instalar": "Install app",
+    "instalarAyuda": "Add DonostiaHoy to your home screen"
   },
   "nav": {
     "hoy": "Today",
@@ -54,7 +56,10 @@
     "transportePublico": "Public transit",
     "abrirRuta": "View route and travel times in Google Maps",
     "paradasSinUbicacion": "{{count}} stops have no reliable coordinates and are skipped.",
-    "rutaNoDisponible": "A route needs at least two events with reliable locations."
+    "rutaNoDisponible": "A route needs at least two events with reliable locations.",
+    "tiempoMiUbicacion": "Use my location",
+    "tiempoDonostia": "Back to Donostia",
+    "tiempoUbicacion": "Weather at your location"
   },
   "eventos": {
     "title": "Events",
@@ -94,7 +99,12 @@
     "geolocalizacionNoDisponible": "This device cannot share its location.",
     "geolocalizacionError": "Couldn't get your location. Check your browser permission.",
     "ordenDistancia": "Nearest first",
-    "enCurso": "Happening now"
+    "enCurso": "Happening now",
+    "terminaEn": "Ends in {{min}} min",
+    "filtrosGuardados": "Saved filters",
+    "quitarFiltro": "Remove {{filtro}}",
+    "hastaFecha": "Until",
+    "datosAntiguos": "Offline saved data (may be outdated)"
   },
   "tiempo": {
     "title": "Weather and Surf",
@@ -176,7 +186,8 @@
     "compartido": "News shared",
     "cerrar": "Close news",
     "fuente": "El Diario Vasco",
-    "idiomaOriginal": "News is published in the source's original language (Spanish)."
+    "idiomaOriginal": "News is published in the source's original language (Spanish).",
+    "cargarMas": "Load more news"
   },
   "common": {
     "error": "Error loading data",

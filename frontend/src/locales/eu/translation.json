@@ -4,7 +4,9 @@
     "tagline": "Zer dago gaur Donostian",
     "actualizacionDisponible": "Bertsio berria eskuragarri dago.",
     "actualizarAhora": "Eguneratu orain",
-    "saltarContenido": "Joan edukiara"
+    "saltarContenido": "Joan edukiara",
+    "instalar": "Instalatu aplikazioa",
+    "instalarAyuda": "Gehitu DonostiaHoy hasierako pantailara"
   },
   "nav": {
     "hoy": "Gaur",
@@ -54,7 +56,10 @@
     "transportePublico": "Garraio publikoa",
     "abrirRuta": "Ikusi ibilbidea eta denborak Google Maps-en",
     "paradasSinUbicacion": "{{count}} geralekuk ez dute kokapen fidagarririk; ibilbidetik kanpo geratuko dira.",
-    "rutaNoDisponible": "Ibilbideak gutxienez kokapen fidagarria duten bi ekitaldi behar ditu."
+    "rutaNoDisponible": "Ibilbideak gutxienez kokapen fidagarria duten bi ekitaldi behar ditu.",
+    "tiempoMiUbicacion": "Erabili nire kokapena",
+    "tiempoDonostia": "Itzuli Donostiara",
+    "tiempoUbicacion": "Zure kokapeneko eguraldia"
   },
   "eventos": {
     "title": "Ekitaldiak",
@@ -94,7 +99,12 @@
     "geolocalizacionNoDisponible": "Gailu honek ezin du kokapena partekatu.",
     "geolocalizacionError": "Ezin izan da kokapena lortu. Egiaztatu nabigatzailearen baimena.",
     "ordenDistancia": "Hurbilenak lehenik",
-    "enCurso": "Martxan"
+    "enCurso": "Martxan",
+    "terminaEn": "{{min}} minutan amaitzen da",
+    "filtrosGuardados": "Gordetako iragazkiak",
+    "quitarFiltro": "Kendu {{filtro}}",
+    "hastaFecha": "Hona arte",
+    "datosAntiguos": "Lineaz kanpo gordetako datuak (zaharkituak egon daitezke)"
   },
   "tiempo": {
     "title": "Eguraldia eta Surf",
@@ -176,7 +186,8 @@
     "compartido": "Albistea partekatuta",
     "cerrar": "Itxi albistea",
     "fuente": "El Diario Vasco",
-    "idiomaOriginal": "Berriak iturriaren jatorrizko hizkuntzan argitaratzen dira (gaztelaniaz)."
+    "idiomaOriginal": "Berriak iturriaren jatorrizko hizkuntzan argitaratzen dira (gaztelaniaz).",
+    "cargarMas": "Kargatu albiste gehiago"
   },
   "common": {
     "error": "Errorea datuak kargatzean",
